@@ -7,7 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Quy tắc quan trọng (chi tiết trong AGENTS.md)
 
 - Mã và cấu hình thực tế quyết định hành vi. Không khẳng định kết quả thực nghiệm chưa có bằng chứng. Phân biệt rõ mô phỏng Wokwi, giả lập peer ESP32 và phần cứng thật.
-- Chưa có motor, tự cân bằng, gyro trong firmware, cloud, thông báo điện thoại/email, truy cập Internet bên ngoài. Không trình bày là đã có.
+- Chưa có motor, tự cân bằng, gyro trong firmware. Không trình bày là đã có.
+- Cloud ThingSpeak, thông báo Pushsafer và truy cập qua Cloudflare Tunnel (13/12) nằm ở backend, firmware không đổi. Chỉ ghi "đã thử với key/thiết bị thật" khi có ảnh hoặc log minh chứng (xem `HANDOFF.md`, `web/README.md` mục 4.5).
 - Không tự push, tạo remote, sửa DOCX/PPTX đã nộp hay đưa Wi-Fi/token vào repo. `firmware/secrets.h` bị ignore.
 - Style: 4 spaces, Allman braces cho JS/C++. Trong lời văn tài liệu hạn chế `;` và `—`/`–`.
 - Đọc file tiếng Việt bằng UTF-8 (`Get-Content -Encoding UTF8`).

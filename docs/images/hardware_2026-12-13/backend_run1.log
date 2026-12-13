@@ -1,0 +1,56 @@
+
+> tilt-tray-backend@0.1.0 start
+> node --env-file-if-exists=.env index.mjs
+
+Backend at http://127.0.0.1:3000
+MQTT mqtt://127.0.0.1:1883, topic tilt-tray/telemetry
+Mật khẩu web: bật. ThingSpeak mẫu đo: bật, sự kiện: bật. Pushsafer: bật
+EVENT DEVICE_ONLINE: Thiết bị bắt đầu gửi dữ liệu
+EVENT ALARM_ON: Khay nghiêng 15,1°, vượt ngưỡng bật 15°
+EVENT ALARM_OFF: Hết cảnh báo nghiêng (góc 12°)
+EVENT ALARM_ON: Khay nghiêng 16,6°, vượt ngưỡng bật 15°
+EVENT ALARM_OFF: Hết cảnh báo nghiêng (góc 5,7°)
+EVENT ALARM_ON: Khay nghiêng 18,3°, vượt ngưỡng bật 15°
+EVENT ALARM_OFF: Hết cảnh báo nghiêng (góc 4,8°)
+EVENT ALARM_ON: Khay nghiêng 16,8°, vượt ngưỡng bật 15°
+EVENT ALARM_OFF: Hết cảnh báo nghiêng (góc 4,5°)
+EVENT ALARM_ON: Khay nghiêng 13,4°, vượt ngưỡng bật 15°
+EVENT ALARM_OFF: Hết cảnh báo nghiêng (góc 6,2°)
+EVENT ALARM_ON: Khay nghiêng 14,5°, vượt ngưỡng bật 15°
+EVENT ALARM_OFF: Hết cảnh báo nghiêng (góc 8,9°)
+EVENT ALARM_ON: Khay nghiêng 20,6°, vượt ngưỡng bật 15°
+EVENT MONITORING_PAUSED: Tạm dừng giám sát
+EVENT ALARM_OFF: Hết cảnh báo nghiêng
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+EVENT DEVICE_OFFLINE: Mất dữ liệu từ thiết bị hơn 30 giây
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+EVENT DEVICE_ONLINE: Thiết bị gửi dữ liệu trở lại
+EVENT DEVICE_REBOOT: ESP32 khởi động lại (khay-01)
+EVENT MONITORING_RESUMED: Bắt đầu giám sát
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+EVENT ALARM_ON: Khay nghiêng 19,3°, vượt ngưỡng bật 15°
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+EVENT ALARM_OFF: Hết cảnh báo nghiêng (góc 4,6°)
+EVENT MONITORING_PAUSED: Tạm dừng giám sát
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+EVENT DEVICE_OFFLINE: Mất dữ liệu từ thiết bị hơn 30 giây
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)
+ThingSpeak events: ThingSpeak từ chối bản ghi (quá nhanh hoặc sai key)

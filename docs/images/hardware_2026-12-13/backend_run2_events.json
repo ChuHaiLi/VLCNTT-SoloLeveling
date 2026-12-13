@@ -1,0 +1,110 @@
+{
+    "note":  "Su kien backend ghi nhan trong lan chay toi 13/12/2026, lay tu GET /api/status luc 20:32:39",
+    "thingspeak":  {
+                       "samplesSent":  75,
+                       "eventsSent":  13,
+                       "eventsQueued":  0
+                   },
+    "pushsafer":  {
+                      "sent":  3,
+                      "skipped":  1
+                  },
+    "events":  [
+                   {
+                       "time":  "2026-12-13 19:59:52.312 +07:00",
+                       "type":  "DEVICE_ONLINE",
+                       "angleDeg":  8.04,
+                       "message":  "Thiết bị bắt đầu gửi dữ liệu"
+                   },
+                   {
+                       "time":  "2026-12-13 19:59:55.177 +07:00",
+                       "type":  "SENSOR_FAULT",
+                       "angleDeg":  null,
+                       "message":  "Lỗi đọc cảm biến MPU6050"
+                   },
+                   {
+                       "time":  "2026-12-13 19:59:55.675 +07:00",
+                       "type":  "SENSOR_OK",
+                       "angleDeg":  3.05,
+                       "message":  "Cảm biến đọc lại bình thường"
+                   },
+                   {
+                       "time":  "2026-12-13 20:00:41.175 +07:00",
+                       "type":  "ALARM_ON",
+                       "angleDeg":  19.92,
+                       "message":  "Bật cảnh báo nghiêng: góc 19,9° (ngưỡng bật 15°)"
+                   },
+                   {
+                       "time":  "2026-12-13 20:00:44.168 +07:00",
+                       "type":  "ALARM_OFF",
+                       "angleDeg":  null,
+                       "message":  "Hết cảnh báo nghiêng"
+                   },
+                   {
+                       "time":  "2026-12-13 20:00:44.168 +07:00",
+                       "type":  "SENSOR_FAULT",
+                       "angleDeg":  null,
+                       "message":  "Lỗi đọc cảm biến MPU6050"
+                   },
+                   {
+                       "time":  "2026-12-13 20:00:44.678 +07:00",
+                       "type":  "SENSOR_OK",
+                       "angleDeg":  3.01,
+                       "message":  "Cảm biến đọc lại bình thường"
+                   },
+                   {
+                       "time":  "2026-12-13 20:14:36.219 +07:00",
+                       "type":  "DEVICE_OFFLINE",
+                       "angleDeg":  null,
+                       "message":  "Mất dữ liệu từ thiết bị hơn 30 giây"
+                   },
+                   {
+                       "time":  "2026-12-13 20:14:39.315 +07:00",
+                       "type":  "DEVICE_ONLINE",
+                       "angleDeg":  3.16,
+                       "message":  "Thiết bị gửi dữ liệu trở lại"
+                   },
+                   {
+                       "time":  "2026-12-13 20:25:49.658 +07:00",
+                       "type":  "ALARM_ON",
+                       "angleDeg":  16.91,
+                       "message":  "Bật cảnh báo nghiêng: góc 16,9° (ngưỡng bật 15°)"
+                   },
+                   {
+                       "time":  "2026-12-13 20:25:50.164 +07:00",
+                       "type":  "ALARM_OFF",
+                       "angleDeg":  6.89,
+                       "message":  "Hết cảnh báo nghiêng (góc 6,9°)"
+                   },
+                   {
+                       "time":  "2026-12-13 20:26:08.600 +07:00",
+                       "type":  "MONITORING_PAUSED",
+                       "angleDeg":  null,
+                       "message":  "Tạm dừng giám sát"
+                   },
+                   {
+                       "time":  "2026-12-13 20:27:21.398 +07:00",
+                       "type":  "MONITORING_RESUMED",
+                       "angleDeg":  0.5,
+                       "message":  "Bắt đầu giám sát"
+                   },
+                   {
+                       "time":  "2026-12-13 20:27:40.964 +07:00",
+                       "type":  "MONITORING_PAUSED",
+                       "angleDeg":  null,
+                       "message":  "Tạm dừng giám sát"
+                   },
+                   {
+                       "time":  "2026-12-13 20:27:43.616 +07:00",
+                       "type":  "MONITORING_RESUMED",
+                       "angleDeg":  0.79,
+                       "message":  "Bắt đầu giám sát"
+                   },
+                   {
+                       "time":  "2026-12-13 20:27:49.568 +07:00",
+                       "type":  "SETTINGS_CHANGED",
+                       "angleDeg":  0.79,
+                       "message":  "Đổi cài đặt: Chỉ gửi góc, ngưỡng bật 15° / tắt 12°"
+                   }
+               ]
+}

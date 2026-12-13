@@ -523,3 +523,45 @@ Lưu ý cách nói là “được xem xét cộng tối đa”, không phải c
 ### 15. Nếu chỉ có 30 giây để giới thiệu toàn bộ đồ án, em nói gì?
 
 > “Em là Lưu Chí Hải, nhóm 24. Em thực hiện hộp cảnh báo độ nghiêng dùng ESP32 và MPU6050. Thiết bị tính góc nghiêng tĩnh, phát còi tại chỗ và gửi trạng thái lên web qua MQTT. Website cho phép bắt đầu hoặc tạm dừng giám sát, có phản hồi từ ESP32 và LED báo chế độ. Em đã thử các trạng thái chính trong Wokwi. Sau buổi thuyết trình, em sẽ lắp phần cứng thật và đối chiếu góc bằng thước. Phần xử lý khi xe chạy và khay tự điều chỉnh là hướng phát triển tiếp theo.”
+
+## 5. Bổ sung cho bản cuối kỳ ngày 13/12/2026 (21 slide)
+
+Bản nộp cuối kỳ là `docs/24_24127030.pptx`. Slide 1-11 giữ như trên. Bốn slide mới chèn sau slide 11, các slide cũ từ 12 trở đi lùi xuống 4 số: Tiến độ là slide 16, CAL là 17, MQTT là 18, Hướng phát triển là 19, kết thúc là 20.
+
+### Slide 12. Đáp ứng quy định đồ án
+
+> Đây là bảng đối chiếu với quy định đồ án. ESP32 có Wi-Fi nên tương đương ESP8266. INPUT là MPU6050, OUTPUT là còi và LED. Ba yêu cầu em bổ sung ở cuối kỳ là xem và điều khiển qua Internet, lưu lên cloud và thông báo về điện thoại. Laptop đóng vai trò gateway, firmware và giao thức MQTT không đổi.
+
+### Slide 13. Sơ đồ truyền và nhận dữ liệu
+
+> Em đi theo số trên mũi tên. Một và hai nằm trong hộp. Ba đến năm là telemetry và lệnh qua Mosquitto. Sáu và bảy là backend ghi và đọc lịch sử trên ThingSpeak. Tám là thông báo khẩn cấp qua Pushsafer. Chín là trình duyệt vào web qua Cloudflare Tunnel. ESP32 không tự gọi Internet, mọi kết nối ra ngoài đi qua backend.
+
+### Slide 14. Lưu cloud và thông báo điện thoại
+
+> Channel Mẫu đo lưu góc khoảng 20 giây một lần, channel Sự kiện lưu từng lần bật hoặc tắt cảnh báo, tạm dừng, lỗi và mất kết nối. Ảnh bên phải là web đọc lại lịch sử từ ThingSpeak bằng dữ liệu thật ngày 13/12, nên người dùng không cần tài khoản ThingSpeak. Thông báo chỉ gửi cho ba tình huống khẩn cấp, mỗi loại cách nhau ít nhất 60 giây.
+
+### Slide 15. Kết quả trên phần cứng thật
+
+> Các số liệu lấy từ log Serial và danh sách sự kiện của backend khi chạy ESP32 thật. Cảnh báo bật ở 15,06 độ. Ở 13,28 và 14,45 độ còi vẫn kêu vì còn trong vùng giữ cảnh báo. Tạm dừng và bắt đầu từ web làm LED tắt rồi sáng lại. Rút USB hơn 30 giây thì có sự kiện mất thiết bị. Khi nghiêng 16,9 độ lúc 20 giờ 25 phút 49 giây, điện thoại nhận thông báo lúc 20 giờ 25 phút 51 giây. Em chưa đo sai số góc bằng thước và chưa đo độ trễ từ lúc nghiêng đến web.
+
+### Slide 16. Nguyên mẫu và thông báo thực tế
+
+> Bên trái là mạch thật đặt trong hộp. Ở giữa là web mở trên điện thoại đã tắt Wi-Fi, dùng mạng di động, địa chỉ trycloudflare.com. Bên phải là thông báo Pushsafer khi khay nghiêng quá ngưỡng.
+
+### Câu hỏi vấn đáp bổ sung
+
+**Vì sao không cho ESP32 gửi thẳng lên ThingSpeak?** Gửi qua backend thì firmware giữ nguyên, không phải thêm HTTPS và chứng chỉ vào ESP32, và backend gom được sự kiện từ chuỗi telemetry. Đổi lại laptop là điểm trung gian: laptop tắt thì mất web từ xa, cloud và thông báo, còn còi tại hộp vẫn hoạt động.
+
+**Tại sao biểu đồ không thấy đỉnh 21 độ?** Mẫu đo lên cloud khoảng 20 giây một lần. Lần nghiêng nhanh nằm giữa hai mẫu nên không có trên đường góc, nhưng sự kiện cảnh báo vẫn được ghi riêng.
+
+**ThingSpeak giới hạn gì?** Gói miễn phí từ chối các lần ghi gần nhau dưới 15 giây. Lúc thử, hai channel ghi sát nhau bị từ chối nên em cho hai channel dùng chung một khe ghi 16 giây, ưu tiên sự kiện, có gửi lại.
+
+**Link công khai thì ai cũng điều khiển được thiết bị sao?** Không. Toàn bộ trang và API yêu cầu đăng nhập HTTP Basic qua HTTPS. Thử không mật khẩu qua link công khai thì nhận HTTP 401.
+
+**Pushsafer có miễn phí không?** Chỉ có một số lượt thử miễn phí, sau đó phải mua lượt. Vì vậy backend chỉ gửi cho ba loại khẩn cấp và có thời gian chờ 60 giây.
+
+**Link trycloudflare có cố định không?** Không, link đổi mỗi lần chạy lại tunnel. Đây là Quick Tunnel dùng cho demo.
+
+**Web có deploy lên server không?** Không thuê server. Laptop đóng vai trò gateway: chạy broker MQTT nhận dữ liệu từ ESP32 và chạy web server. Cloudflare Tunnel cho laptop mở một kết nối ra ngoài tới Cloudflare, Cloudflare cấp địa chỉ HTTPS công khai và chuyển yêu cầu về laptop. Vì vậy không cần mở cổng modem, người dùng ở bất kỳ đâu cũng vào được bằng 4G hoặc Wi-Fi khác. Dữ liệu lưu riêng trên ThingSpeak nên laptop tắt thì lịch sử vẫn còn. Hướng phát triển là tunnel có tên miền cố định, hoặc đưa backend lên VPS và dùng broker MQTT trên cloud.
+
+**Người xem có phải chung Wi-Fi không?** Không. Chỉ ESP32 và laptop phải chung mạng vì ESP32 tìm broker theo IP của laptop. Người xem dùng mạng nào có Internet cũng được.

@@ -71,15 +71,17 @@ Hạn chế đã biết của firmware (chưa sửa): ở chế độ passive, l
 | --- | --- |
 | Board ESP8266 hoặc tương đương có Internet | Đạt (ESP32, đã chạy Wi-Fi thật) |
 | ≥ 1 INPUT, ≥ 1 OUTPUT | Đạt (MPU6050. Buzzer, LED) |
-| Xem INPUT trên web **qua Internet** | **Chưa.** Web chỉ chạy `127.0.0.1` trên laptop |
-| Điều khiển OUTPUT từ web **qua Internet** | **Chưa** (cùng lý do). Chức năng điều khiển trong LAN đã có |
-| Lưu dữ liệu/lịch sử lên **cloud** | **Chưa có.** Backend chỉ giữ snapshot mới nhất trong RAM |
-| Thông báo **điện thoại/email** khi khẩn cấp | **Chưa có** |
+| Xem INPUT trên web **qua Internet** | Đạt, có minh chứng 13/12 tối: điện thoại dùng mạng di động và một máy ở nơi khác mở link tunnel (`web_dien_thoai.jpg`, `web_tu_xa.jpg`) |
+| Điều khiển OUTPUT từ web **qua Internet** | Pause/resume trên mạch thật làm LED tắt/sáng (`dieu_khien.mp4`, sự kiện 20:26-20:27). Video quay trình duyệt trên laptop, chưa có ảnh bấm nút từ điện thoại qua 4G |
+| Lưu dữ liệu/lịch sử lên **cloud** | Đạt (ThingSpeak, key thật). Lượt tối 13/16 sự kiện lên cloud, 3 sự kiện trùng giây với sự kiện trước bị thiếu, chưa rõ nguyên nhân |
+| Thông báo **điện thoại/email** khi khẩn cấp | Đạt (Pushsafer, `thong_bao_dien_thoai.jpg`: sự kiện 20:25:49, máy nhận 20:25:51) |
 | Chỉ Node-RED hoặc code thủ công | Đạt (Express + React viết tay) |
 
 ## 6. Việc còn lại trước 23h (theo thứ tự ưu tiên đề xuất)
 
-1. **Cloud + thông báo + Internet:** chưa chọn nhà cung cấp hay kênh. Claude phải đề xuất và chờ người dùng chọn trước khi làm. Ưu tiên phương án không cần thẻ thanh toán, cài nhanh, chạy được trong vài giờ.
+1. **Cloud + thông báo + Internet:** người dùng đã chọn ThingSpeak (2 channel *Mau do*, *Su kien*), Pushsafer và Cloudflare Quick Tunnel. Ngày 13/12 đã code ở backend (`events.mjs`, `thingspeak.mjs`, `history.mjs`, `pushsafer.mjs`, mật khẩu web) và web (biểu đồ, bảng sự kiện đọc lại từ cloud). Firmware không đổi. Backend 37/37 test và integration Mosquitto đạt, chạy thử với `simulate` phát hiện đúng sự kiện. **Chưa thử với key thật, tunnel thật và ESP32 thật.** Cách chạy: `web/README.md` mục 4.5. Máy mới đã cài `cloudflared` tại `C:\Program Files (x86)\cloudflared\`.
+   **Cập nhật 13/12 chiều:** đã thử với ESP32 thật qua tunnel (log trong `docs/images/hardware_2026-12-13/`). Sau lượt thử đã sửa backend: hai channel ThingSpeak dùng chung một khe ghi 16 giây, câu sự kiện ALARM_ON đổi thành "Bật cảnh báo nghiêng: góc ... (ngưỡng bật ...)". Đã tạo `docs/24_24127030.docx/.pdf` (thêm chương 11, 40 trang) và `docs/24_24127030.pptx` (thêm slide 12-15, 20 slide). Bản `24127030.*` giữ nguyên. Ảnh tùy chọn chưa có: `anh_phan_cung`, `web_dien_thoai`, `thong_bao_dien_thoai` (jpg/png) trong thư mục minh chứng, script dựng lại tự chèn nếu có.
+   **Cập nhật 13/12 tối (20:35):** người dùng chạy lượt thứ hai 19:59-20:30 với broker, backend, tunnel và chụp đủ ảnh, có STL `docs/24_24127030.stl`. Sự kiện backend lưu ở `backend_run2_events.json`. Báo cáo dựng lại 43 trang (Hình 20-23, HW05/08/09 cập nhật, thêm HW10 lỗi cảm biến thoáng qua 0,5 s, có thể do dây dupont). Slide 21 trang, thêm slide ảnh thực tế. Lưu ý: lúc 20:27:49 người dùng đổi cài đặt sang "Chỉ gửi góc", cần bật lại "Đo và cảnh báo" trước demo.
 2. **Thử phần cứng thật và lưu minh chứng:** web hiện dữ liệu, chuỗi góc, pause/resume, LED, thông báo. Lưu ảnh và log vào `docs/images/` (thư mục mới theo ngày).
 3. **Cập nhật báo cáo và slide** (`docs/24127030.docx`, `.pptx`) theo `Yeu-cau-nop.md`: sơ đồ truyền nhận có cloud và thông báo, ảnh web, ảnh phần cứng thật. Bản cũ đã nộp ở mốc đề cương. Hỏi người dùng trước khi sửa và giữ bản cũ.
 4. **Xuất STL** từ Fusion (thiết kế nằm trên tài khoản Fusion cloud, project `TiltTray_Report`, repo không có file `.f3d`/`.stl`).
