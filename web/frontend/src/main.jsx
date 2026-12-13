@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
+import { CloudStatus, HistoryPanel } from "./history.jsx";
 
 const LABELS = {
     safe: "Bình thường",
@@ -238,7 +239,7 @@ function App()
         <main>
             <header className="page-header">
                 <h1>Giám sát độ nghiêng của khay</h1>
-                <p>Theo dõi góc nghiêng và điều chỉnh cảnh báo từ web.</p>
+                <p>Theo dõi góc nghiêng, điều chỉnh cảnh báo và xem lịch sử lưu trên cloud.</p>
             </header>
             <div className="dashboard">
                 <section className="card reading" aria-labelledby="reading-title">
@@ -287,6 +288,8 @@ function App()
                         <div><dt>Độ cũ</dt><dd>{!backendError && packet?.ageMs != null ? `${(packet.ageMs / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} giây` : "—"}</dd></div>
                     </dl>
                 </section>
+                <CloudStatus cloud={backendError ? null : packet?.cloud} />
+                <HistoryPanel localEvents={packet?.events} />
             </div>
             <p className="note">Đo độ nghiêng tĩnh khi khay đứng yên hoặc nghiêng chậm.</p>
         </main>

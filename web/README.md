@@ -193,15 +193,22 @@ web/
 ├── docs/                      # Tech stack, luồng và chức năng
 ├── tests/                     # Kiểm thử logic firmware bằng C++
 ├── backend/
-│   ├── index.mjs               # MQTT → Express API
-│   ├── app.mjs                 # API trạng thái và bật/tắt giám sát
+│   ├── index.mjs               # MQTT → Express API, nối sự kiện với cloud/thông báo
+│   ├── app.mjs                 # API trạng thái, lịch sử, điều khiển, mật khẩu web
 │   ├── control.mjs             # Gửi lệnh MQTT và chờ ESP32 xác nhận
 │   ├── state.mjs               # Kiểm tra gói tin, thời gian dữ liệu cũ
+│   ├── events.mjs              # Phát hiện sự kiện từ telemetry
+│   ├── thingspeak.mjs          # Ghi mẫu đo và sự kiện lên ThingSpeak
+│   ├── history.mjs             # Đọc lại lịch sử từ ThingSpeak cho web
+│   ├── pushsafer.mjs           # Thông báo điện thoại khi khẩn cấp
+│   ├── check-cloud.mjs         # Thử key ThingSpeak/Pushsafer
+│   ├── .env.example            # Mẫu cấu hình key (sao thành .env)
 │   ├── simulate.mjs            # Phát bản tin MQTT giả lập
 │   ├── state.test.mjs          # Unit test chạy không cần npm install
 │   └── package.json
 ├── frontend/
 │   ├── src/main.jsx            # Giao diện React
+│   ├── src/history.jsx         # Biểu đồ, bảng sự kiện, trạng thái cloud
 │   ├── src/style.css
 │   ├── vite.config.js          # Proxy API trong chế độ dev
 │   └── package.json
@@ -424,6 +431,67 @@ thật và chưa xác nhận âm thanh bằng nghe trực tiếp trong lượt k
 Chúng không xác nhận luồng web điều khiển GPIO/LED và không chạy cùng Wokwi
 trên broker demo. Broker mặc định chỉ nghe localhost trong `mosquitto.conf`.
 
+### 4.5. Cloud, thông báo điện thoại và truy cập qua Internet
+
+```mermaid
+flowchart LR
+    E["ESP32"] -->|"MQTT telemetry"| B["Express trên laptop"]
+    B -->|"mẫu đo mỗi 20 s, sự kiện"| T["ThingSpeak (cloud)"]
+    T -->|"Read API: lịch sử"| B
+    B -->|"vượt ngưỡng, lỗi cảm biến, mất thiết bị"| P["Pushsafer → app điện thoại"]
+    U["Trình duyệt qua Internet"] <-->|"HTTPS, mật khẩu"| C["Cloudflare Tunnel"]
+    C <--> B
+```
+
+Firmware và giao thức MQTT không đổi. Backend trên laptop làm gateway:
+
+- **Sự kiện** (`backend/events.mjs`): từ chuỗi telemetry hợp lệ, backend tạo sự kiện bật/tắt cảnh báo,
+  lỗi cảm biến/đọc lại bình thường, tạm dừng/bắt đầu giám sát, đổi cài đặt, ESP32 khởi động lại,
+  thiết bị bắt đầu gửi hoặc gửi trở lại, và mất dữ liệu quá 30 giây.
+- **Lưu cloud** (`backend/thingspeak.mjs`): channel *Mau do* nhận một mẫu mỗi 20 giây khi có dữ liệu mới
+  (field1 góc, field2 alarmOn, field3 sensorOk, field4 đang giám sát, field5/6 ngưỡng bật/tắt,
+  field7 alertsEnabled). Channel *Su kien* nhận mỗi sự kiện một bản ghi (field1 mã sự kiện, field2 góc,
+  `status` nội dung). Gói free của ThingSpeak từ chối các lần ghi gần nhau dưới 15 giây. Khi thử với tài
+  khoản thật ngày 13/12, hai channel ghi riêng mỗi 16 giây vẫn bị từ chối lúc hai lần ghi sát nhau, nên
+  backend dùng **một khe ghi chung**: tối đa một lần ghi mỗi 16 giây, ưu tiên sự kiện rồi mới đến mẫu đo.
+  Sự kiện xếp hàng, giữ thời điểm gốc qua `created_at` và được gửi lại tối đa 5 lần.
+- **Xem lịch sử trên web** (`backend/history.mjs`, `GET /api/history`): backend đọc lại hai channel bằng
+  Read API Key, lưu đệm 20 giây. Web vẽ biểu đồ góc 1 giờ gần nhất kèm hai đường ngưỡng và bảng sự kiện.
+  Người dùng không cần tài khoản ThingSpeak. Read key chỉ nằm ở backend.
+- **Thông báo điện thoại** (`backend/pushsafer.mjs`): chỉ gửi khi cảnh báo vừa bật, cảm biến vừa lỗi
+  hoặc mất thiết bị quá 30 giây. Mỗi loại cách nhau ít nhất 60 giây vì mỗi lần gửi tốn một lượt Pushsafer.
+- **Truy cập qua Internet**: backend phục vụ luôn bản build React tại cổng 3000. Cloudflare Quick Tunnel
+  tạo link `https://….trycloudflare.com`. Khi đặt `WEB_PASSWORD`, toàn bộ trang và API yêu cầu đăng nhập
+  HTTP Basic Auth, cần thiết vì link công khai cho phép điều khiển thiết bị.
+
+**Cấu hình** (key không đưa vào Git): sao chép `backend/.env.example` thành `backend/.env` rồi điền
+`WEB_PASSWORD`, Write/Read API Key và Channel ID của hai channel, `PUSHSAFER_PRIVATE_KEY`.
+`npm.cmd --prefix backend start` tự đọc `.env`. Thiếu key nào thì chức năng tương ứng tắt.
+
+Kiểm tra key trước khi chạy thiết bị:
+
+```powershell
+npm.cmd --prefix backend run check:cloud            # ghi thử 1 bản vào mỗi channel ThingSpeak
+npm.cmd --prefix backend run check:cloud -- --push  # thêm 1 thông báo Pushsafer (tốn 1 lượt)
+```
+
+Chạy demo qua Internet, mỗi lệnh một terminal tại `web/`:
+
+```powershell
+& "C:\Program Files\mosquitto\mosquitto.exe" -c mosquitto-lan.conf -v
+npm.cmd --prefix frontend run build      # chỉ cần khi giao diện thay đổi
+npm.cmd --prefix backend start           # web tại http://127.0.0.1:3000
+cloudflared tunnel --url http://127.0.0.1:3000
+```
+
+Mở link `trycloudflare.com` mà `cloudflared` in ra, có thể dùng 4G trên điện thoại. Link đổi sau mỗi lần
+chạy lại tunnel. Muốn link xuất hiện trong thông báo, đặt `PUBLIC_URL` trong `.env` rồi khởi động lại backend.
+
+**Hạn chế:** laptop là điểm trung gian. Khi laptop tắt hoặc mất mạng, web từ xa, lưu cloud và thông báo
+đều dừng. Còi tại thiết bị vẫn hoạt động. Quick Tunnel là dịch vụ thử nghiệm của Cloudflare, không cam kết
+thời gian hoạt động. Mã đã có test Node với ThingSpeak/Pushsafer giả lập; kết quả với key thật và thiết bị
+thật cần ghi nhận riêng.
+
 ## 5. Sau khi nhận phần cứng
 
 ### Đấu nối đề xuất (PHẢI kiểm tra đúng nhãn trên module thực tế)
@@ -466,7 +534,7 @@ Giá trị 15°/12° và giới hạn dữ liệu cũ 5 giây chỉ là mốc đ
 - Firmware đã được build cho Wokwi và cấu hình phần cứng mẫu; chưa được nạp và kiểm chứng trên linh kiện thật.
 - Đã kiểm tra MQTT/API/web và luồng điều khiển LED trong Wokwi; vẫn cần nghiệm thu mạch và âm thanh trên linh kiện thật.
 - Tên đề tài vẫn cần giảng viên chốt chính thức. Ngày demo cuối kỳ chưa được thông báo.
-- Chưa bổ sung cập nhật ngưỡng từ website, lịch sử, tài khoản hay tính năng ngoài F01–F08.
+- Cloud ThingSpeak, thông báo Pushsafer và truy cập qua Cloudflare Tunnel đã có mã và test giả lập (mục 4.5). Cần ghi nhận kết quả với key và thiết bị thật.
 
 ## 7. Hướng phát triển trong tương lai: khay tự điều chỉnh trên xe chở hàng
 

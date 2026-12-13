@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node index.mjs",
+    "start": "node --env-file-if-exists=.env index.mjs",
     "simulate": "node simulate.mjs",
     "test": "node --test",
-    "test:integration": "node check-control.mjs"
+    "test:integration": "node check-control.mjs",
+    "check:cloud": "node --env-file-if-exists=.env check-cloud.mjs"
   },
   "dependencies": {
     "express": "^4.21.2",

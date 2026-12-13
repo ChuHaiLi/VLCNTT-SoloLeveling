@@ -28,9 +28,9 @@ flowchart LR
 | 6 | Khoảng 500 ms, `queueTelemetry()` chụp trạng thái và tăng `seq`. Queue dài một phần tử, bản mới thay bản trước | [tilt_tray.cpp:272-302](../firmware/tilt_tray.cpp#L272-L302), [627-628](../firmware/tilt_tray.cpp#L627-L628), [675-679](../firmware/tilt_tray.cpp#L675-L679) |
 | 7 | `networkTask()` đọc snapshot mới nhất, kiểm tra `seq` chưa gửi và tuổi snapshot không quá 1 giây, rồi gọi `publishTelemetry()` | [tilt_tray.cpp:458-470](../firmware/tilt_tray.cpp#L458-L470) |
 | 8 | `publishTelemetry()` tạo JSON và gửi topic `tilt-tray/telemetry`, không retain. Khi lỗi hoặc tạm dừng, góc gửi là JSON `null` | [tilt_tray.cpp:370-402](../firmware/tilt_tray.cpp#L370-L402) |
-| 9 | Backend nhận đúng topic, bỏ payload quá 1.024 byte, parse JSON và gọi validator. Trong cùng thiết bị và lần khởi động, `seq` phải tăng | [index.mjs:56-79](../backend/index.mjs#L56-L79) |
-| 10 | Bản tin hợp lệ thay `latest`, cập nhật giờ nhận và được chuyển vào bộ đối chiếu lệnh. Trạng thái được giữ trong RAM | [index.mjs:20-25](../backend/index.mjs#L20-L25), [64-73](../backend/index.mjs#L64-L73) |
-| 11 | `GET /api/status` tính trạng thái và tuổi dữ liệu. Nếu stale, API trả `reading: null`. React gọi API khoảng mỗi giây rồi cập nhật giao diện | [app.mjs:9-23](../backend/app.mjs#L9-L23), [main.jsx:114-167](../frontend/src/main.jsx#L114-L167) |
+| 9 | Backend nhận đúng topic, bỏ payload quá 1.024 byte, parse JSON và gọi validator. Trong cùng thiết bị và lần khởi động, `seq` phải tăng | [index.mjs:114-138](../backend/index.mjs#L114-L138) |
+| 10 | Bản tin hợp lệ thay `latest`, cập nhật giờ nhận và được chuyển vào bộ đối chiếu lệnh. Trạng thái được giữ trong RAM | [index.mjs:25-30](../backend/index.mjs#L25-L30), [122-131](../backend/index.mjs#L122-L131) |
+| 11 | `GET /api/status` tính trạng thái và tuổi dữ liệu. Nếu stale, API trả `reading: null`. React gọi API khoảng mỗi giây rồi cập nhật giao diện | [app.mjs:48-63](../backend/app.mjs#L48-L63), [main.jsx:115-168](../frontend/src/main.jsx#L115-L168) |
 
 ### Phép tính góc nằm ở đâu
 
@@ -76,16 +76,16 @@ sequenceDiagram
 
 | Bước | Xử lý cụ thể | Code |
 | --- | --- | --- |
-| 1 | Web chỉ cho gửi khi nguồn hỗ trợ điều khiển, dữ liệu chưa stale, broker có kết nối và không lỗi backend. Đang chờ lệnh thì khóa hai nút | [main.jsx:169-180](../frontend/src/main.jsx#L169-L180), [249-271](../frontend/src/main.jsx#L249-L271) |
-| 2 | `sendMonitoring()` chặn nhấn lặp bằng ref, đặt trạng thái chờ, POST JSON `{ "enabled": false }` hoặc `true`. Timeout phía trình duyệt là 6,5 giây | [main.jsx:183-204](../frontend/src/main.jsx#L183-L204) |
-| 3 | Express chỉ nhận object có đúng một thuộc tính `enabled` kiểu boolean. JSON body giới hạn 1 KB | [app.mjs:30-70](../backend/app.mjs#L30-L70) |
+| 1 | Web chỉ cho gửi khi nguồn hỗ trợ điều khiển, dữ liệu chưa stale, broker có kết nối và không lỗi backend. Đang chờ lệnh thì khóa hai nút | [main.jsx:170-181](../frontend/src/main.jsx#L170-L181), [250-272](../frontend/src/main.jsx#L250-L272) |
+| 2 | `sendMonitoring()` chặn nhấn lặp bằng ref, đặt trạng thái chờ, POST JSON `{ "enabled": false }` hoặc `true`. Timeout phía trình duyệt là 6,5 giây | [main.jsx:184-205](../frontend/src/main.jsx#L184-L205) |
+| 3 | Express chỉ nhận object có đúng một thuộc tính `enabled` kiểu boolean. JSON body giới hạn 1 KB | [app.mjs:88-128](../backend/app.mjs#L88-L128) |
 | 4 | `setMonitoring()` kiểm tra kết nối, dữ liệu mới, hỗ trợ điều khiển và không có yêu cầu trước đang chờ | [control.mjs:65-104](../backend/control.mjs#L65-L104) |
 | 5 | Backend tạo `requestId` khác 0 và khác ID xác nhận gần nhất. Lệnh nhắm đúng `deviceId` và `bootId`, gửi QoS 0, `retain: false` | [control.mjs:105-124](../backend/control.mjs#L105-L124) |
 | 6 | Callback MQTT trên ESP32 kiểm tra topic và parser. Lệnh hợp lệ được đặt vào queue, callback không tự đổi GPIO | [tilt_tray.cpp:355-368](../firmware/tilt_tray.cpp#L355-L368), [monitoring_control.h:33-96](../firmware/monitoring_control.h#L33-L96) |
 | 7 | `applyPendingControl()` trong loop lấy lệnh, kiểm tra phiên và trùng ID, áp dụng trạng thái, ghi GPIO26 và đọc lại mức GPIO | [tilt_tray.cpp:304-326](../firmware/tilt_tray.cpp#L304-L326), [monitoring_control.h:109-117](../firmware/monitoring_control.h#L109-L117) |
 | 8 | Khi có thay đổi chế độ, firmware reset góc lọc và cảnh báo. Pause hủy CAL. Resume lấy mẫu mới. Sau cập nhật còi, firmware đưa snapshot xác nhận vào queue telemetry | [tilt_tray.cpp:327-352](../firmware/tilt_tray.cpp#L327-L352) |
 | 9 | `observe()` đối chiếu thiết bị, phiên, `lastCommandId`, chế độ và LED với yêu cầu đang chờ. Chỉ khi khớp mới trả `confirmed: true` | [control.mjs:13-63](../backend/control.mjs#L13-L63) |
-| 10 | Web kiểm tra HTTP và `confirmed`, lấy lại trạng thái rồi hiện thông báo thành công. Khi lỗi, hiện thông báo và mở lại điều khiển theo điều kiện hiện tại | [main.jsx:201-229](../frontend/src/main.jsx#L201-L229) |
+| 10 | Web kiểm tra HTTP và `confirmed`, lấy lại trạng thái rồi hiện thông báo thành công. Khi lỗi, hiện thông báo và mở lại điều khiển theo điều kiện hiện tại | [main.jsx:202-230](../frontend/src/main.jsx#L202-L230) |
 
 Ví dụ định dạng lệnh, các số chỉ để minh họa:
 
@@ -129,7 +129,7 @@ Khoảng 3 giây xuất phát từ 30 lượt với kỳ lấy mẫu 100 ms. Cod
 - **Đổi ACCEL lúc pause:** chỉ thay các biến đầu vào Serial. Firmware chưa lấy mẫu nên web vẫn ẩn góc. Xem [tilt_tray.cpp:526-530](../firmware/tilt_tray.cpp#L526-L530), [651](../firmware/tilt_tray.cpp#L651).
 - **Bắt đầu lại:** reset bộ lọc và gọi `sampleSensor()` ngay khi chế độ chuyển sang bật. Nếu FAULT vẫn còn, thiết bị trở lại lỗi và bíp lỗi. Xem [tilt_tray.cpp:327-350](../firmware/tilt_tray.cpp#L327-L350).
 
-`sensorOk` khi pause có thể giữ trạng thái lần đọc trước. Web vì vậy hiện “Chưa đo (tạm dừng)” thay vì coi đây là phép đọc mới. Xem [main.jsx:275](../frontend/src/main.jsx#L275).
+`sensorOk` khi pause có thể giữ trạng thái lần đọc trước. Web vì vậy hiện “Chưa đo (tạm dừng)” thay vì coi đây là phép đọc mới. Xem [main.jsx:276](../frontend/src/main.jsx#L276).
 
 ### 3.4. Lỗi cảm biến và phục hồi
 
@@ -156,9 +156,9 @@ Vòng firmware vẫn có `delay(1)` để nhường CPU, I²C có timeout và m�
 
 `calculateStatus()` ưu tiên stale nếu chưa có dữ liệu, giờ nhận không hợp lệ hoặc đã hơn 5.000 ms. API vẫn có thể báo broker kết nối trong khi ESP32 không gửi bản tin. Xem [state.mjs:71-85](../backend/state.mjs#L71-L85).
 
-Khi stale, `/api/status` trả `reading: null` nhưng giữ thông tin ngưỡng nếu từng nhận dữ liệu. React ẩn góc, hiện trạng thái mất liên lạc và khóa điều khiển. Xem [app.mjs:13-21](../backend/app.mjs#L13-L21), [main.jsx:169-180](../frontend/src/main.jsx#L169-L180), [249-271](../frontend/src/main.jsx#L249-L271).
+Khi stale, `/api/status` trả `reading: null` nhưng giữ thông tin ngưỡng nếu từng nhận dữ liệu. React ẩn góc, hiện trạng thái mất liên lạc và khóa điều khiển. Xem [app.mjs:52-60](../backend/app.mjs#L52-L60), [main.jsx:170-181](../frontend/src/main.jsx#L170-L181), [250-272](../frontend/src/main.jsx#L250-L272).
 
-Nếu HTTP lấy trạng thái thất bại hoặc quá 2,5 giây, React đặt `backendError=true` và dùng trạng thái stale tại giao diện. Không có HTTP thành công không đồng nghĩa MPU6050 hỏng. Xem [main.jsx:114-172](../frontend/src/main.jsx#L114-L172).
+Nếu HTTP lấy trạng thái thất bại hoặc quá 2,5 giây, React đặt `backendError=true` và dùng trạng thái stale tại giao diện. Không có HTTP thành công không đồng nghĩa MPU6050 hỏng. Xem [main.jsx:115-173](../frontend/src/main.jsx#L115-L173).
 
 Mốc 5 giây tính từ lần nhận telemetry hợp lệ cuối, không phải thời hạn lệnh ACCEL. Một vector ACCEL có thể giữ liên tục và tiếp tục sinh telemetry mới.
 
@@ -166,11 +166,11 @@ Mốc 5 giây tính từ lần nhận telemetry hợp lệ cuối, không phải
 
 1. Task mạng kiểm tra Wi-Fi, đóng TCP cũ nếu Wi-Fi mất và thử kết nối theo mốc 5 giây. MQTT cũng có mốc thử lại 5 giây. Xem [tilt_tray.cpp:413-456](../firmware/tilt_tray.cpp#L413-L456).
 2. Lấy mẫu, xử lý góc và còi vẫn thuộc loop riêng. Mất broker không tự đổi chế độ giám sát. Xem [tilt_tray.cpp:647-679](../firmware/tilt_tray.cpp#L647-L679).
-3. Backend đánh dấu broker ngắt và kết thúc yêu cầu điều khiển đang chờ bằng lỗi 503. Xem [index.mjs:43-50](../backend/index.mjs#L43-L50), [control.mjs:139-142](../backend/control.mjs#L139-L142).
+3. Backend đánh dấu broker ngắt và kết thúc yêu cầu điều khiển đang chờ bằng lỗi 503. Xem [index.mjs:101-108](../backend/index.mjs#L101-L108), [control.mjs:139-142](../backend/control.mjs#L139-L142).
 4. Khi MQTT phục hồi, ESP32 subscribe topic lệnh và gửi snapshot mới nhất còn đủ mới. Queue không lưu cả lịch sử mẫu. Xem [tilt_tray.cpp:448-470](../firmware/tilt_tray.cpp#L448-L470).
-5. Backend subscribe lại telemetry, nhận bản tin mới và cập nhật trạng thái cho lần polling kế tiếp của web. Xem [index.mjs:32-41](../backend/index.mjs#L32-L41), [56-73](../backend/index.mjs#L56-L73).
+5. Backend subscribe lại telemetry, nhận bản tin mới và cập nhật trạng thái cho lần polling kế tiếp của web. Xem [index.mjs:90-99](../backend/index.mjs#L90-L99), [114-131](../backend/index.mjs#L114-L131).
 
-Không phát lại lệnh cũ dựa trên lệnh không retain, clean session và backend tắt hàng đợi QoS 0 khi offline. Xem [control.mjs:124](../backend/control.mjs#L124), [index.mjs:9-13](../backend/index.mjs#L9-L13), [tilt_tray.cpp:448-450](../firmware/tilt_tray.cpp#L448-L450). Hành vi không phát lại đã được thử bằng integration với peer giả lập. Phép thử Wokwi đã ghi nhận web phục hồi và còi tiếp tục kêu khi broker ngắt, chưa tách riêng phép thử phát lại lệnh cũ trên Wokwi.
+Không phát lại lệnh cũ dựa trên lệnh không retain, clean session và backend tắt hàng đợi QoS 0 khi offline. Xem [control.mjs:124](../backend/control.mjs#L124), [index.mjs:14-18](../backend/index.mjs#L14-L18), [tilt_tray.cpp:448-450](../firmware/tilt_tray.cpp#L448-L450). Hành vi không phát lại đã được thử bằng integration với peer giả lập. Phép thử Wokwi đã ghi nhận web phục hồi và còi tiếp tục kêu khi broker ngắt, chưa tách riêng phép thử phát lại lệnh cũ trên Wokwi.
 
 ### 3.8. Lệnh trùng, sai phiên và timeout
 
@@ -206,8 +206,8 @@ Kiểm tra từng thành phần trong parser ACCEL không thay thế kiểm tra 
 ### 3.10. Bản tin sai, bản tin cũ và nguồn cũ
 
 - `validateTelemetry()` kiểm tra kiểu dữ liệu, ngưỡng, góc, trạng thái pause và nhóm trường điều khiển. Nếu có một trường control thì phải có đủ nhóm hợp lệ, LED phải bằng chế độ. Xem [state.mjs:10-69](../backend/state.mjs#L10-L69).
-- Bản tin thiếu cả ba trường control vẫn có thể được nhận để hiển thị. Backend từ chối điều khiển nguồn này, React hiện hướng dẫn phù hợp. Xem [state.mjs:17-24](../backend/state.mjs#L17-L24), [control.mjs:93-95](../backend/control.mjs#L93-L95), [main.jsx:249-271](../frontend/src/main.jsx#L249-L271).
-- JSON lỗi, payload sai hoặc `seq` không tăng trong cùng `deviceId` và `bootId` không thay bản tin mới nhất và không làm mới giờ nhận. Xem [index.mjs:56-79](../backend/index.mjs#L56-L79).
+- Bản tin thiếu cả ba trường control vẫn có thể được nhận để hiển thị. Backend từ chối điều khiển nguồn này, React hiện hướng dẫn phù hợp. Xem [state.mjs:17-24](../backend/state.mjs#L17-L24), [control.mjs:93-95](../backend/control.mjs#L93-L95), [main.jsx:250-272](../frontend/src/main.jsx#L250-L272).
+- JSON lỗi, payload sai hoặc `seq` không tăng trong cùng `deviceId` và `bootId` không thay bản tin mới nhất và không làm mới giờ nhận. Xem [index.mjs:114-138](../backend/index.mjs#L114-L138).
 - Backend chỉ giữ một nguồn mới nhất, chưa quản lý danh sách nhiều thiết bị độc lập. Nguồn khác hoặc phiên khác có thể thay snapshot đang giữ. Khi demo chỉ dùng một nguồn telemetry.
 
 ## 4. Các trạng thái và thứ tự ưu tiên
@@ -223,7 +223,7 @@ Backend xét theo thứ tự `stale`, `paused`, `sensor-error`, `angle-only`, r�
 | `sensor-error` | Dữ liệu mới, giám sát bật, cảm biến lỗi | Ẩn | LED sáng. Bíp lỗi trong chế độ Đo và cảnh báo |
 | `stale` | Chưa có telemetry hợp lệ hoặc đã quá hạn | Ẩn góc cũ, khóa nút | Web không biết trạng thái mới tại hộp. Firmware vẫn theo chế độ hiện có nếu còn chạy |
 
-React áp dụng thêm lỗi HTTP vào stale tại [main.jsx:169-181](../frontend/src/main.jsx#L169-L181). Hiển thị nhãn tại [5-12](../frontend/src/main.jsx#L5-L12), kiểm tra góc tại [172-173](../frontend/src/main.jsx#L172-L173), các ô trạng thái tại [249-281](../frontend/src/main.jsx#L249-L281).
+React áp dụng thêm lỗi HTTP vào stale tại [main.jsx:170-182](../frontend/src/main.jsx#L170-L182). Hiển thị nhãn tại [6-13](../frontend/src/main.jsx#L6-L13), kiểm tra góc tại [173-174](../frontend/src/main.jsx#L173-L174), các ô trạng thái tại [250-282](../frontend/src/main.jsx#L250-L282).
 
 ## 5. Đối chiếu F01-F10
 
@@ -233,27 +233,27 @@ React áp dụng thêm lỗi HTTP vào stale tại [main.jsx:169-181](../fronten
 | F02 | Thu CAL, chuẩn hóa, lưu và nạp lại vector mốc | [tilt_tray.cpp:225-270](../firmware/tilt_tray.cpp#L225-L270), [597-619](../firmware/tilt_tray.cpp#L597-L619) |
 | F03 | Lọc EMA và hysteresis 15°/12°, giữ trạng thái giữa hai ngưỡng | [tilt_tray.cpp:212-221](../firmware/tilt_tray.cpp#L212-L221) |
 | F04 | Phát hai cao độ khi nghiêng, bíp riêng khi lỗi, im khi pause | [buzzer_alert.h:9-47](../firmware/buzzer_alert.h#L9-L47), [tilt_tray.cpp:173-195](../firmware/tilt_tray.cpp#L173-L195) |
-| F05 | Chuẩn bị telemetry, publish và nhận lệnh MQTT, kết nối lại | [tilt_tray.cpp:272-302](../firmware/tilt_tray.cpp#L272-L302), [355-474](../firmware/tilt_tray.cpp#L355-L474), [index.mjs:24-79](../backend/index.mjs#L24-L79) |
-| F06 | API cung cấp trạng thái, React polling và hiển thị | [app.mjs:9-28](../backend/app.mjs#L9-L28), [main.jsx:114-181](../frontend/src/main.jsx#L114-L181), [249-291](../frontend/src/main.jsx#L249-L291) |
-| F07 | Phát hiện dữ liệu cũ, không đưa góc cũ ra như số đo hiện tại | [state.mjs:71-76](../backend/state.mjs#L71-L76), [app.mjs:21](../backend/app.mjs#L21), [main.jsx:169-177](../frontend/src/main.jsx#L169-L177) |
+| F05 | Chuẩn bị telemetry, publish và nhận lệnh MQTT, kết nối lại | [tilt_tray.cpp:272-302](../firmware/tilt_tray.cpp#L272-L302), [355-474](../firmware/tilt_tray.cpp#L355-L474), [index.mjs:29-138](../backend/index.mjs#L29-L138) |
+| F06 | API cung cấp trạng thái, React polling và hiển thị | [app.mjs:48-86](../backend/app.mjs#L48-L86), [main.jsx:115-182](../frontend/src/main.jsx#L115-L182), [250-294](../frontend/src/main.jsx#L250-L294) |
+| F07 | Phát hiện dữ liệu cũ, không đưa góc cũ ra như số đo hiện tại | [state.mjs:71-76](../backend/state.mjs#L71-L76), [app.mjs:60](../backend/app.mjs#L60), [main.jsx:170-178](../frontend/src/main.jsx#L170-L178) |
 | F08 | Đánh dấu lỗi cảm biến, góc null, cảnh báo nghiêng tắt và bíp lỗi riêng | [tilt_tray.cpp:201-208](../firmware/tilt_tray.cpp#L201-L208), [374-381](../firmware/tilt_tray.cpp#L374-L381), [buzzer_alert.h:11-15](../firmware/buzzer_alert.h#L11-L15) |
-| F09 | Bắt đầu/tạm dừng từ web, chờ phản hồi đúng yêu cầu, xử lý lỗi và timeout | [main.jsx:183-229](../frontend/src/main.jsx#L183-L229), [control.mjs:40-142](../backend/control.mjs#L40-L142), [tilt_tray.cpp:304-353](../firmware/tilt_tray.cpp#L304-L353) |
-| F10 | GPIO26 báo chế độ và trả mức đọc lại trong telemetry | [tilt_tray.cpp:325-326](../firmware/tilt_tray.cpp#L325-L326), [384-399](../firmware/tilt_tray.cpp#L384-L399), [main.jsx:249-271](../frontend/src/main.jsx#L249-L271) |
+| F09 | Bắt đầu/tạm dừng từ web, chờ phản hồi đúng yêu cầu, xử lý lỗi và timeout | [main.jsx:184-230](../frontend/src/main.jsx#L184-L230), [control.mjs:40-142](../backend/control.mjs#L40-L142), [tilt_tray.cpp:304-353](../firmware/tilt_tray.cpp#L304-L353) |
+| F10 | GPIO26 báo chế độ và trả mức đọc lại trong telemetry | [tilt_tray.cpp:325-326](../firmware/tilt_tray.cpp#L325-L326), [384-399](../firmware/tilt_tray.cpp#L384-L399), [main.jsx:250-272](../frontend/src/main.jsx#L250-L272) |
 
 ## 6. Đối chiếu W01-W10 trên web
 
 | Mã | Mục giao diện | Xử lý và code |
 | --- | --- | --- |
-| W01 | Góc nghiêng | Chỉ hiện góc hữu hạn khi không stale, không pause và cảm biến hợp lệ. Làm tròn một chữ số. [main.jsx:172-173](../frontend/src/main.jsx#L172-L173), [249-271](../frontend/src/main.jsx#L249-L271) |
-| W02 | Cài đặt cảnh báo | Chỉnh hai ngưỡng và chọn Đo và cảnh báo hoặc Chỉ gửi góc. [main.jsx:14-102](../frontend/src/main.jsx#L14-L102) |
-| W03 | Nhãn trạng thái | Dịch mã trạng thái thành nhãn và class màu. [main.jsx:5-12](../frontend/src/main.jsx#L5-L12), [251](../frontend/src/main.jsx#L251), [style.css:101-104](../frontend/src/style.css#L101-L104) |
-| W04 | Cảnh báo và cảm biến | Mất dữ liệu hiện “Không rõ”, pause hiện “Chưa đo”, lỗi có giải thích bíp riêng. [main.jsx:273-281](../frontend/src/main.jsx#L273-L281) |
-| W05 | Backend và broker | Backend dựa vào kết quả HTTP, broker dựa vào trường `brokerConnected`. [main.jsx:283-284](../frontend/src/main.jsx#L283-L284) |
-| W06 | Giờ nhận và tuổi bản tin | Định dạng giờ `vi-VN`, đổi `ageMs` sang giây. [main.jsx:174](../frontend/src/main.jsx#L174), [285-287](../frontend/src/main.jsx#L285-L287) |
-| W07 | Nguồn dữ liệu | Hiện `deviceId` của bản tin hiện tại. [main.jsx:286-287](../frontend/src/main.jsx#L286-L287) |
-| W08 | Mất dữ liệu | Ẩn góc và khóa điều khiển khi stale hoặc lỗi backend. [main.jsx:169-177](../frontend/src/main.jsx#L169-L177), [249-271](../frontend/src/main.jsx#L249-L271) |
-| W09 | Gửi lệnh và phản hồi | Chờ xác nhận, thông báo thành công/lỗi, chặn yêu cầu trùng lúc. [main.jsx:183-229](../frontend/src/main.jsx#L183-L229), [249-271](../frontend/src/main.jsx#L249-L271) |
-| W10 | Chế độ và LED | Hiện nhãn chế độ, mức LED và vô hiệu hóa nút tương ứng chế độ đã có. [main.jsx:175-181](../frontend/src/main.jsx#L175-L181), [249-271](../frontend/src/main.jsx#L249-L271) |
+| W01 | Góc nghiêng | Chỉ hiện góc hữu hạn khi không stale, không pause và cảm biến hợp lệ. Làm tròn một chữ số. [main.jsx:173-174](../frontend/src/main.jsx#L173-L174), [250-272](../frontend/src/main.jsx#L250-L272) |
+| W02 | Cài đặt cảnh báo | Chỉnh hai ngưỡng và chọn Đo và cảnh báo hoặc Chỉ gửi góc. [main.jsx:15-103](../frontend/src/main.jsx#L15-L103) |
+| W03 | Nhãn trạng thái | Dịch mã trạng thái thành nhãn và class màu. [main.jsx:6-13](../frontend/src/main.jsx#L6-L13), [252](../frontend/src/main.jsx#L252), [style.css:101-104](../frontend/src/style.css#L101-L104) |
+| W04 | Cảnh báo và cảm biến | Mất dữ liệu hiện “Không rõ”, pause hiện “Chưa đo”, lỗi có giải thích bíp riêng. [main.jsx:274-282](../frontend/src/main.jsx#L274-L282) |
+| W05 | Backend và broker | Backend dựa vào kết quả HTTP, broker dựa vào trường `brokerConnected`. [main.jsx:284-285](../frontend/src/main.jsx#L284-L285) |
+| W06 | Giờ nhận và tuổi bản tin | Định dạng giờ `vi-VN`, đổi `ageMs` sang giây. [main.jsx:175](../frontend/src/main.jsx#L175), [286-288](../frontend/src/main.jsx#L286-L288) |
+| W07 | Nguồn dữ liệu | Hiện `deviceId` của bản tin hiện tại. [main.jsx:287-288](../frontend/src/main.jsx#L287-L288) |
+| W08 | Mất dữ liệu | Ẩn góc và khóa điều khiển khi stale hoặc lỗi backend. [main.jsx:170-178](../frontend/src/main.jsx#L170-L178), [250-272](../frontend/src/main.jsx#L250-L272) |
+| W09 | Gửi lệnh và phản hồi | Chờ xác nhận, thông báo thành công/lỗi, chặn yêu cầu trùng lúc. [main.jsx:184-230](../frontend/src/main.jsx#L184-L230), [250-272](../frontend/src/main.jsx#L250-L272) |
+| W10 | Chế độ và LED | Hiện nhãn chế độ, mức LED và vô hiệu hóa nút tương ứng chế độ đã có. [main.jsx:176-182](../frontend/src/main.jsx#L176-L182), [250-272](../frontend/src/main.jsx#L250-L272) |
 
 ## 7. Giao thức và dữ liệu
 
@@ -300,10 +300,10 @@ Nơi tạo bản tin: [tilt_tray.cpp:370-402](../firmware/tilt_tray.cpp#L370-L40
 
 | Endpoint | Đầu vào và đầu ra | Code |
 | --- | --- | --- |
-| `GET /api/status` | Trả `status`, `brokerConnected`, `lastReceivedAt`, `ageMs`, `thresholds`, `reading`. Có header `Cache-Control: no-store` | [app.mjs:9-23](../backend/app.mjs#L9-L23) |
-| `GET /api/health` | Trả tên service, `ok: true` và tình trạng broker. `ok: true` không chứng minh ESP32 đang có số đo mới | [app.mjs:25-28](../backend/app.mjs#L25-L28) |
-| `POST /api/monitoring` | Nhận đúng một boolean `enabled`. Thành công trả `confirmed`, thiết bị, phiên, ID, chế độ và LED. Lỗi dùng mã 400, 409, 503 hoặc 504 theo tình huống | [app.mjs:30-47](../backend/app.mjs#L30-L47), [control.mjs:28-36](../backend/control.mjs#L28-L36) |
-| `POST /api/alert-settings` | Nhận `alertsEnabled`, `thresholdOn`, `thresholdOff`. Backend gửi lệnh MQTT và chỉ xác nhận khi ESP32 báo đúng cả ba giá trị. ESP32 giữ cấu hình cũ nếu lưu NVS thất bại. | [app.mjs:49-66](../backend/app.mjs#L49-L66), [control.mjs:40-63](../backend/control.mjs#L40-L63), [tilt_tray.cpp:284-302](../firmware/tilt_tray.cpp#L284-L302) |
+| `GET /api/status` | Trả `status`, `brokerConnected`, `lastReceivedAt`, `ageMs`, `thresholds`, `reading`. Có header `Cache-Control: no-store` | [app.mjs:48-63](../backend/app.mjs#L48-L63) |
+| `GET /api/health` | Trả tên service, `ok: true` và tình trạng broker. `ok: true` không chứng minh ESP32 đang có số đo mới | [app.mjs:83-86](../backend/app.mjs#L83-L86) |
+| `POST /api/monitoring` | Nhận đúng một boolean `enabled`. Thành công trả `confirmed`, thiết bị, phiên, ID, chế độ và LED. Lỗi dùng mã 400, 409, 503 hoặc 504 theo tình huống | [app.mjs:88-105](../backend/app.mjs#L88-L105), [control.mjs:28-36](../backend/control.mjs#L28-L36) |
+| `POST /api/alert-settings` | Nhận `alertsEnabled`, `thresholdOn`, `thresholdOff`. Backend gửi lệnh MQTT và chỉ xác nhận khi ESP32 báo đúng cả ba giá trị. ESP32 giữ cấu hình cũ nếu lưu NVS thất bại. | [app.mjs:107-124](../backend/app.mjs#L107-L124), [control.mjs:40-63](../backend/control.mjs#L40-L63), [tilt_tray.cpp:284-302](../firmware/tilt_tray.cpp#L284-L302) |
 
 ## 8. Bản đồ hàm để tìm nhanh
 
@@ -336,22 +336,22 @@ Nơi tạo bản tin: [tilt_tray.cpp:370-402](../firmware/tilt_tray.cpp#L370-L40
 
 | Hàm hoặc điểm vào | Nhiệm vụ | Vị trí |
 | --- | --- | --- |
-| `index.mjs` | Tạo MQTT client, controller, app và gắn sự kiện connect/close/message | [index.mjs:24-86](../backend/index.mjs#L24-L86) |
+| `index.mjs` | Tạo MQTT client, controller, app và gắn sự kiện connect/close/message | [index.mjs:29-148](../backend/index.mjs#L29-L148) |
 | `validateTelemetry()` | Kiểm tra cấu trúc bản tin | [state.mjs:10-69](../backend/state.mjs#L10-L69) |
 | `calculateStatus()` | Phân loại trạng thái theo độ mới, chế độ, lỗi và cảnh báo | [state.mjs:71-86](../backend/state.mjs#L71-L86) |
 | `nextAlarmState()` | Helper hysteresis dùng trong test | [state.mjs:88-99](../backend/state.mjs#L88-L99) |
-| `createApp()` | Khai báo các API và middleware lỗi JSON | [app.mjs:4-74](../backend/app.mjs#L4-L74) |
+| `createApp()` | Khai báo các API và middleware lỗi JSON | [app.mjs:35-132](../backend/app.mjs#L35-L132) |
 | `commandError()` | Gắn mã HTTP cho lỗi điều khiển | [control.mjs:4-7](../backend/control.mjs#L4-L7) |
 | `createMonitoringController()` | Giữ một yêu cầu đang chờ | [control.mjs:9-145](../backend/control.mjs#L9-L145) |
 | `finish()` | Hủy timer, hoàn thành hoặc từ chối Promise đang chờ | [control.mjs:13-38](../backend/control.mjs#L13-L38) |
 | `observe()` | Nhận telemetry để đối chiếu xác nhận | [control.mjs:40-63](../backend/control.mjs#L40-L63) |
 | `setMonitoring()` | Kiểm tra điều kiện, tạo ID, gửi lệnh, đặt timeout | [control.mjs:65-137](../backend/control.mjs#L65-L137) |
 | `disconnected()` | Hủy yêu cầu khi mất MQTT | [control.mjs:139-142](../backend/control.mjs#L139-L142) |
-| `App()` | Quản lý trạng thái giao diện và JSX | [main.jsx:104-294](../frontend/src/main.jsx#L104-L294) |
-| `refreshStatus()` | GET trạng thái với timeout | [main.jsx:114-138](../frontend/src/main.jsx#L114-L138) |
-| `useEffect()` và callback `refresh()` | Polling, chặn request polling chồng và dọn timer khi unmount | [main.jsx:140-167](../frontend/src/main.jsx#L140-L167) |
-| `sendCommand()` | POST điều khiển hoặc cài đặt cảnh báo, chờ ESP32 xác nhận | [main.jsx:183-229](../frontend/src/main.jsx#L183-L229) |
-| `createRoot(...).render()` | Gắn React vào DOM | [main.jsx:296](../frontend/src/main.jsx#L296) |
+| `App()` | Quản lý trạng thái giao diện và JSX | [main.jsx:105-297](../frontend/src/main.jsx#L105-L297) |
+| `refreshStatus()` | GET trạng thái với timeout | [main.jsx:115-139](../frontend/src/main.jsx#L115-L139) |
+| `useEffect()` và callback `refresh()` | Polling, chặn request polling chồng và dọn timer khi unmount | [main.jsx:141-168](../frontend/src/main.jsx#L141-L168) |
+| `sendCommand()` | POST điều khiển hoặc cài đặt cảnh báo, chờ ESP32 xác nhận | [main.jsx:184-230](../frontend/src/main.jsx#L184-L230) |
+| `createRoot(...).render()` | Gắn React vào DOM | [main.jsx:299](../frontend/src/main.jsx#L299) |
 
 ## 9. Kiểm thử liên quan
 
@@ -368,7 +368,7 @@ Các dòng dưới đây chỉ vị trí bài test. Đây không phải thông b
 | Xác nhận lệnh | Không retain, đúng phiên/ID/chế độ/LED, từ chối nguồn cũ, xử lý lệnh đang chờ | [control.test.mjs:25-81](../backend/control.test.mjs#L25-L81) |
 | Timeout/publish lỗi | Không báo thành công nếu chưa có ACK, giải phóng yêu cầu chờ sau lỗi | [control.test.mjs:83-106](../backend/control.test.mjs#L83-L106) |
 | HTTP API | Pause, JSON điều khiển sai, phản hồi thành công và reading null khi stale | [app.test.mjs:6-55](../backend/app.test.mjs#L6-L55) |
-| Integration | Mosquitto/API thật, peer ESP32 giả lập, pause heartbeat hơn 5 giây, resume, lỗi, HTTP 504, ngắt/phục hồi broker và không phát lại lệnh cũ | [check-control.mjs:121-222](../backend/check-control.mjs#L121-L222) |
+| Integration | Mosquitto/API thật, peer ESP32 giả lập, pause heartbeat hơn 5 giây, resume, lỗi, HTTP 504, ngắt/phục hồi broker và không phát lại lệnh cũ | [check-control.mjs:121-223](../backend/check-control.mjs#L121-L223) |
 
 Trong C++ test, tạo lại `StaticTilt` từ vector mốc chỉ kiểm tra logic dùng lại vector. Phép đó chưa kiểm tra việc lưu Preferences/NVS và khôi phục sau reboot trên board.
 

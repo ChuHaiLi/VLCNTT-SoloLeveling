@@ -120,7 +120,8 @@ try
     }
     broker = launch(brokerExecutable, ["-p", String(brokerPort)]);
     backend = launch(process.execPath, [fileURLToPath(new URL("index.mjs", import.meta.url))], {
-        env: { ...process.env, MQTT_URL: `mqtt://127.0.0.1:${brokerPort}`, MQTT_TOPIC: "tilt-tray/telemetry", MQTT_COMMAND_TOPIC: "tilt-tray/command", PORT: String(apiPort) },
+        env: { ...process.env, MQTT_URL: `mqtt://127.0.0.1:${brokerPort}`, MQTT_TOPIC: "tilt-tray/telemetry", MQTT_COMMAND_TOPIC: "tilt-tray/command", PORT: String(apiPort),
+            THINGSPEAK_SAMPLE_WRITE_KEY: "", THINGSPEAK_EVENT_WRITE_KEY: "", PUSHSAFER_PRIVATE_KEY: "", WEB_PASSWORD: "" },
     });
     peer = mqtt.connect(`mqtt://127.0.0.1:${brokerPort}`, { clientId: "tilt-tray-control-test", clean: true, queueQoSZero: false });
     peer.on("error", (error) =>

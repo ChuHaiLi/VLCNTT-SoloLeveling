@@ -62,7 +62,7 @@ Cấu hình nằm trong [platformio.ini:12-21](../platformio.ini#L12-L21) và [c
 
 Nguồn phiên bản: [backend/package.json](../backend/package.json), [Express trong lockfile](../backend/package-lock.json#L413-L416), [MQTT.js trong lockfile](../backend/package-lock.json#L756-L759). Dải `^...` trong `package.json` và phiên bản đã giải quyết trong lockfile có ý nghĩa khác nhau. Dùng `npm ci` để cài theo lockfile.
 
-Backend giữ một bản tin hợp lệ mới nhất trong RAM. Chưa có database, lịch sử đo hoặc biểu đồ lưu dài hạn. Phần lưu trạng thái ở [index.mjs:20-25](../backend/index.mjs#L20-L25) và [64-73](../backend/index.mjs#L64-L73).
+Backend giữ một bản tin hợp lệ mới nhất trong RAM. Chưa có database, lịch sử đo hoặc biểu đồ lưu dài hạn. Phần lưu trạng thái ở [index.mjs:25-30](../backend/index.mjs#L25-L30) và [122-131](../backend/index.mjs#L122-L131).
 
 ### Kênh giao tiếp chính
 
@@ -75,7 +75,7 @@ Backend giữ một bản tin hợp lệ mới nhất trong RAM. Chưa có datab
 | HTTP POST | `/api/monitoring` | Body chỉ gồm `enabled: true` hoặc `enabled: false` |
 | HTTP POST | `/api/alert-settings` | Gửi chế độ cảnh báo và hai ngưỡng. ESP32 lưu NVS trước khi xác nhận |
 
-API ở [app.mjs:9-47](../backend/app.mjs#L9-L47). Telemetry được tạo ở [tilt_tray.cpp:370-402](../firmware/tilt_tray.cpp#L370-L402), lệnh được tạo ở [control.mjs:112-124](../backend/control.mjs#L112-L124).
+API ở [app.mjs:48-105](../backend/app.mjs#L48-L105). Telemetry được tạo ở [tilt_tray.cpp:370-402](../firmware/tilt_tray.cpp#L370-L402), lệnh được tạo ở [control.mjs:112-124](../backend/control.mjs#L112-L124).
 
 MQTT dùng QoS 0. Lệnh không retain, backend không xếp hàng QoS 0 khi mất kết nối. Xác nhận điều khiển nằm trong telemetry sau khi ESP32 áp dụng chế độ và GPIO, không có topic ACK riêng.
 
@@ -91,7 +91,7 @@ MQTT dùng QoS 0. Lệnh không retain, backend không xếp hàng QoS 0 khi m�
 
 Nguồn: [frontend/package.json](../frontend/package.json), [React](../frontend/package-lock.json#L975-L978), [React DOM](../frontend/package-lock.json#L985-L988), [Vite](../frontend/package-lock.json#L1076-L1079), [main.jsx:1-3](../frontend/src/main.jsx#L1-L3), [style.css:1-27](../frontend/src/style.css#L1-L27).
 
-Web lấy trạng thái bằng polling khoảng mỗi giây, không dùng WebSocket. Yêu cầu lấy trạng thái có timeout 2,5 giây. Yêu cầu đổi chế độ có timeout 6,5 giây. Xem [main.jsx:114-167](../frontend/src/main.jsx#L114-L167) và [183-229](../frontend/src/main.jsx#L183-L229).
+Web lấy trạng thái bằng polling khoảng mỗi giây, không dùng WebSocket. Yêu cầu lấy trạng thái có timeout 2,5 giây. Yêu cầu đổi chế độ có timeout 6,5 giây. Xem [main.jsx:115-168](../frontend/src/main.jsx#L115-L168) và [184-230](../frontend/src/main.jsx#L184-L230).
 
 Vite proxy `/api` đến `http://127.0.0.1:3000` trong môi trường phát triển. Đây là cấu hình dev server, không phải cấu hình triển khai production. Xem [vite.config.js:3-9](../frontend/vite.config.js#L3-L9).
 
@@ -99,9 +99,9 @@ Vite proxy `/api` đến `http://127.0.0.1:3000` trong môi trường phát tri�
 
 | Mục | Giá trị | Nơi khai báo |
 | --- | --- | --- |
-| Broker demo | `127.0.0.1:1883` | [mosquitto.conf:2](../mosquitto.conf#L2), [index.mjs:8](../backend/index.mjs#L8) |
+| Broker demo | `127.0.0.1:1883` | [mosquitto.conf:2](../mosquitto.conf#L2), [index.mjs:13](../backend/index.mjs#L13) |
 | Broker nhìn từ Wokwi | `host.wokwi.internal:1883` | [config.h:10-11](../firmware/config.h#L10-L11) |
-| Backend | `http://127.0.0.1:3000` mặc định | [index.mjs:6](../backend/index.mjs#L6), [82-86](../backend/index.mjs#L82-L86) |
+| Backend | `http://127.0.0.1:3000` mặc định | [index.mjs:11](../backend/index.mjs#L11), [141-148](../backend/index.mjs#L141-L148) |
 | Web dev | Mặc định Vite thường dùng `http://127.0.0.1:5173`, có thể đổi cổng khi cổng bận | [frontend/package.json](../frontend/package.json), địa chỉ thực tế do Vite in khi chạy |
 | Lấy mẫu cảm biến | Khoảng 100 ms | [tilt_tray.cpp:31](../firmware/tilt_tray.cpp#L31) |
 | Chuẩn bị telemetry | Khoảng 500 ms, có thể thêm bản tin sau lệnh | [tilt_tray.cpp:32](../firmware/tilt_tray.cpp#L32), [349-350](../firmware/tilt_tray.cpp#L349-L350) |
@@ -119,7 +119,7 @@ Broker demo chỉ lắng nghe localhost, cho phép anonymous và tắt persisten
 | --- | --- | --- |
 | `node:test`, `node:assert/strict` | Validator, trạng thái, API và điều khiển | [state.test.mjs](../backend/state.test.mjs), [control.test.mjs](../backend/control.test.mjs), [app.test.mjs](../backend/app.test.mjs) |
 | C++ assertions, biên dịch bằng g++ | Góc XYZ, vector CAL, dữ liệu sai, chu kỳ còi và parser điều khiển | [static_tilt.test.cpp](../tests/static_tilt.test.cpp), [buzzer_alert.test.cpp](../tests/buzzer_alert.test.cpp), [monitoring_control.test.cpp](../tests/monitoring_control.test.cpp) |
-| Mosquitto/API integration | Điều khiển, heartbeat, thiếu ACK, mất và phục hồi broker | [check-control.mjs:121-222](../backend/check-control.mjs#L121-L222) |
+| Mosquitto/API integration | Điều khiển, heartbeat, thiếu ACK, mất và phục hồi broker | [check-control.mjs:121-223](../backend/check-control.mjs#L121-L223) |
 | Publisher giả lập Node | Cấp góc mẫu để thử đường MQTT đến backend/web, chưa hỗ trợ điều khiển đầy đủ | [simulate.mjs:21-48](../backend/simulate.mjs#L21-L48) |
 | Demo HTML độc lập | Minh họa logic bằng biến trong trình duyệt, không nối ESP32/MQTT | [demo-gia-lap.html:87-164](../demo-gia-lap.html#L87-L164) |
 
