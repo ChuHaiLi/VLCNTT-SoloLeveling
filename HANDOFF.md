@@ -79,6 +79,8 @@ Hạn chế đã biết của firmware (chưa sửa): ở chế độ passive, l
 
 ## 6. Việc còn lại trước 23h (theo thứ tự ưu tiên đề xuất)
 
+> **Trạng thái 15/12/2026:** các việc 1-5 bên dưới đã xong. File nộp là `docs/24_24127030.zip` (PPTX, PDF, STL), đã push lên `main`. Việc còn lại là thuyết trình, demo và vấn đáp: xem checklist ở mục 8 và câu hỏi trong `docs/Van_dap.md`. Chưa làm: đo sai số góc bằng thước, đo độ trễ, quay cảnh bấm nút từ điện thoại qua 4G.
+
 1. **Cloud + thông báo + Internet:** người dùng đã chọn ThingSpeak (2 channel *Mau do*, *Su kien*), Pushsafer và Cloudflare Quick Tunnel. Ngày 13/12 đã code ở backend (`events.mjs`, `thingspeak.mjs`, `history.mjs`, `pushsafer.mjs`, mật khẩu web) và web (biểu đồ, bảng sự kiện đọc lại từ cloud). Firmware không đổi. Backend 37/37 test và integration Mosquitto đạt, chạy thử với `simulate` phát hiện đúng sự kiện. **Chưa thử với key thật, tunnel thật và ESP32 thật.** Cách chạy: `web/README.md` mục 4.5. Máy mới đã cài `cloudflared` tại `C:\Program Files (x86)\cloudflared\`.
    **Cập nhật 13/12 chiều:** đã thử với ESP32 thật qua tunnel (log trong `docs/images/hardware_2026-12-13/`). Sau lượt thử đã sửa backend: hai channel ThingSpeak dùng chung một khe ghi 16 giây, câu sự kiện ALARM_ON đổi thành "Bật cảnh báo nghiêng: góc ... (ngưỡng bật ...)". Đã tạo `docs/24_24127030.docx/.pdf` (thêm chương 11, 40 trang) và `docs/24_24127030.pptx` (thêm slide 12-15, 20 slide). Bản `24127030.*` giữ nguyên. Ảnh tùy chọn chưa có: `anh_phan_cung`, `web_dien_thoai`, `thong_bao_dien_thoai` (jpg/png) trong thư mục minh chứng, script dựng lại tự chèn nếu có.
    **Cập nhật 13/12 tối (20:35):** người dùng chạy lượt thứ hai 19:59-20:30 với broker, backend, tunnel và chụp đủ ảnh, có STL `docs/24_24127030.stl`. Sự kiện backend lưu ở `backend_run2_events.json`. Báo cáo dựng lại 43 trang (Hình 20-23, HW05/08/09 cập nhật, thêm HW10 lỗi cảm biến thoáng qua 0,5 s, có thể do dây dupont). Slide 21 trang, thêm slide ảnh thực tế. Lưu ý: lúc 20:27:49 người dùng đổi cài đặt sang "Chỉ gửi góc", cần bật lại "Đo và cảnh báo" trước demo.
@@ -92,3 +94,64 @@ Hạn chế đã biết của firmware (chưa sửa): ở chế độ passive, l
 - Không đưa Wi-Fi, mật khẩu, token cloud hay khóa bot vào Git. Dùng `secrets.h` (firmware) và `.env` (backend), cả hai đã bị ignore.
 - `web/.vscode/launch.json` bị PlatformIO tự ghi đường dẫn tuyệt đối. Không commit thay đổi đó.
 - Không khẳng định kết quả chưa thử. Phân biệt Wokwi, peer giả lập và phần cứng thật.
+
+## 8. Checklist ngày demo
+
+Mọi lệnh chạy trong PowerShell tại `web/`, mỗi dịch vụ một cửa sổ. Hướng dẫn cài lại trên máy khác: mục "Dùng repo trên máy khác" trong `README.md` gốc.
+
+### 8.1. Trước ngày demo (làm ở nhà)
+
+- [ ] **Chọn mạng cho ESP32 và laptop.** Khuyên dùng hotspot điện thoại, băng tần **2,4 GHz** (ESP32 không bắt được 5 GHz). Cho laptop vào hotspot, chạy `ipconfig` lấy IPv4 của laptop.
+- [ ] Sửa `web/firmware/secrets.h`: `WIFI_SSID`, `WIFI_PASSWORD` của hotspot, `MQTT_HOST` = IP vừa lấy. Nạp: `pio run -e hardware -t upload --upload-port COM3` (xem cổng COM trong Device Manager). Sau khi nạp, ESP32 chỉ vào được hotspot. Muốn về Wi-Fi nhà thì sửa lại và nạp lại.
+- [ ] Chạy thử toàn bộ một lần với hotspot theo mục 8.2. Ghi lại IP laptop trên hotspot (hotspot thường giữ nguyên IP cho cùng máy, nhưng phải kiểm tra lại hôm demo).
+- [ ] Trên web chọn **"Đo và cảnh báo"**, ngưỡng **15° / 12°**, bấm Lưu. Lần cuối ngày 13/12 đang để "Chỉ gửi góc" nên còi im. Cài đặt lưu trong flash của ESP32, chỉ cần làm một lần.
+- [ ] Kiểm tra dây SDA (D21), SCL (D22) chắc chắn. Tối 13/12 có 2 lần lỗi đọc cảm biến thoáng qua khi nghiêng hộp.
+- [ ] Đặt khay nằm ngang, góc trên web gần 0°. Nếu lệch nhiều, mở `pio device monitor -b 115200`, gõ `CAL` khi khay nằm yên và đang giám sát (đợi 3 giây, thấy `CAL done`).
+- [ ] `web/backend/.env` đủ key. Nếu đã đổi key ThingSpeak thì cập nhật rồi chạy `npm.cmd --prefix backend run check:cloud` (không thêm `-- --push` để khỏi tốn lượt Pushsafer). Pushsafer còn khoảng 45 lượt.
+- [ ] `npm.cmd --prefix frontend run build` sau mỗi lần pull code mới.
+- [ ] Điện thoại đã đăng nhập app Pushsafer và bật thông báo.
+- [ ] Đọc `docs/Van_dap.md` và `docs/Kich_ban_Thuyet_trinh.md`.
+
+### 8.2. Thứ tự bật hệ thống hôm demo
+
+1. [ ] Bật hotspot. Laptop vào hotspot, `ipconfig` xác nhận IP trùng `MQTT_HOST`.
+2. [ ] Cửa sổ 1, broker: `& "C:\Program Files\mosquitto\mosquitto.exe" -c mosquitto-lan.conf -v`
+3. [ ] Cửa sổ 2, backend: `npm.cmd --prefix backend start`. Log phải có "Mật khẩu web: bật", ThingSpeak bật, Pushsafer bật.
+4. [ ] Cắm USB ESP32 (cáp có truyền dữ liệu). Khoảng 10 giây sau, log broker có client `tilt-tray-...`, mở `http://localhost:3000` thấy góc và "Đang giám sát".
+5. [ ] Cửa sổ 3, tunnel: `cloudflared tunnel --url http://127.0.0.1:3000` (hoặc `& "C:\Program Files (x86)\cloudflared\cloudflared.exe" ...`). Chép link `https://....trycloudflare.com`.
+6. [ ] Mở link trên điện thoại **đã tắt Wi-Fi** (dùng 4G), đăng nhập. Gửi link và mật khẩu cho thầy nếu thầy muốn tự mở.
+7. [ ] Thử nhanh trước khi lên trình bày: nghiêng quá 15° nghe còi, bấm Tạm dừng rồi Bắt đầu thấy LED tắt rồi sáng.
+
+### 8.3. Trình tự demo gợi ý (3-5 phút)
+
+1. Khay nằm ngang: web hiện góc gần 0°, trạng thái Bình thường, LED xanh sáng.
+2. Nghiêng 16-20°: còi Dual-Tone kêu, web báo cảnh báo, điện thoại nhận thông báo Pushsafer sau vài giây.
+3. Hạ về khoảng 13°: còi **vẫn kêu** (hysteresis). Hạ dưới 12°: còi tắt.
+4. Trên điện thoại qua 4G, bấm **Tạm dừng giám sát**: LED tắt, góc ẩn. Bấm **Bắt đầu giám sát**: LED sáng, góc hiện lại. Nói rõ web chỉ báo thành công khi ESP32 đã xác nhận.
+5. Đổi ngưỡng, ví dụ 10° / 8°, bấm Lưu, nghiêng 11° cho còi kêu. Sau đó **đặt lại 15° / 12°**.
+6. Mở khối Lịch sử trên cloud: biểu đồ góc và bảng sự kiện đọc lại từ ThingSpeak.
+7. (Tùy thời gian) Rút USB hơn 30 giây: sự kiện mất thiết bị và thông báo điện thoại.
+
+Mỗi loại thông báo chỉ gửi lại sau 60 giây. Nếu vừa thử nghiêng ở mục 8.2 bước 7 thì chờ 1 phút trước khi demo bước 2.
+
+### 8.4. Xử lý sự cố nhanh
+
+| Hiện tượng | Kiểm tra |
+| --- | --- |
+| Web hiện "—", trạng thái dữ liệu cũ | Cửa sổ broker còn chạy không. `ipconfig` có đúng `MQTT_HOST` không. Mở `pio device monitor -b 115200` xem `NET wifi=connected`, `NET mqtt=connected`. Tường lửa Windows cho Mosquitto ở mạng Private. |
+| ESP32 không vào Wi-Fi | Hotspot phải 2,4 GHz, đúng tên và mật khẩu trong `secrets.h`. |
+| Mosquitto báo cổng 1883 đã dùng | Service Mosquitto đang chạy ngầm. PowerShell quyền Admin: `Stop-Service mosquitto`. |
+| Còi bíp ngắn mỗi giây, web báo lỗi cảm biến | Dây SDA/SCL, nguồn 3V3 và GND của MPU6050. |
+| Góc khi nằm ngang lệch nhiều | Gửi `CAL` qua Serial Monitor khi khay nằm yên (mục 8.1). |
+| Không nghe còi khi nghiêng | Chế độ đang là "Chỉ gửi góc" hoặc đang tạm dừng. |
+| Bấm nút báo hết thời gian chờ (504) | ESP32 chưa xác nhận. Xem trạng thái trên web rồi thử lại. Báo 503 nghĩa là chưa có dữ liệu mới từ ESP32. |
+| Link tunnel không mở | Chạy lại cloudflared, link mới khác link cũ. Wi-Fi trường có thể chặn, chuyển sang 4G. |
+| Không có thông báo điện thoại | App Pushsafer đã đăng nhập chưa, đang trong 60 giây chờ không, khối "Cloud và thông báo" trên web có báo lỗi không. |
+| ThingSpeak báo lỗi | Key trong `.env` sai hoặc đã đổi. Sửa rồi chạy lại backend. |
+| `localhost:3000` không ra trang | Chưa build frontend: `npm.cmd --prefix frontend run build`. |
+
+### 8.5. Phương án dự phòng
+
+- Mạch hỏng hoặc mạng hỏng: trình bày bằng slide 15-16, video `docs/images/hardware_2026-12-13/dieu_khien.mp4`, ảnh điện thoại và `backend_run2_events.json`.
+- Cần minh họa luồng web mà không có ESP32: `npm.cmd --prefix backend run simulate` thay thiết bị bằng dữ liệu mẫu. Phải nói rõ đây là **dữ liệu giả lập**, không phải mạch thật.
+- Sau buổi demo: tắt cloudflared, đổi 2 API key ThingSpeak và cập nhật `.env`.
