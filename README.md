@@ -49,9 +49,22 @@ npm.cmd --prefix frontend run build ; npm.cmd --prefix backend start
 cloudflared tunnel --url http://127.0.0.1:3000                 # tùy chọn: link https://....trycloudflare.com
 ```
 
-- Nạp firmware: `pio run -e hardware -t upload --upload-port COM3` (đổi COM theo Device Manager).
 - Web ở `http://localhost:3000`, đăng nhập bằng `WEB_USER`/`WEB_PASSWORD` trong `.env`. Máy khác mở bằng link tunnel.
 - ESP32 và máy chạy Mosquitto phải chung một mạng Wi-Fi. Khi đổi mạng (ví dụ dùng hotspot điện thoại), IP máy đổi nên phải sửa `MQTT_HOST` và nạp lại firmware. Người xem web qua tunnel dùng mạng nào cũng được.
 - Kiểm tra key cloud và thông báo: `npm.cmd --prefix backend run check:cloud -- --push`.
+
+### Nạp firmware và kiểm tra ESP32
+
+`pio` thường không có trong PATH, nên gọi theo đường dẫn đầy đủ (hoặc dùng thanh PlatformIO trong VS Code, chọn `env:hardware` rồi Upload hoặc Monitor). Chạy tại `web/`, đổi `COM3` theo Device Manager:
+
+```powershell
+$pio = "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe"
+& $pio run -e hardware -t upload --upload-port COM3     # tắt Serial Monitor trước, vì nó giữ cổng COM
+& $pio device monitor -b 115200 --port COM3             # Ctrl+C để thoát
+```
+
+Trong Serial Monitor phải thấy `NET wifi=connected` rồi `NET mqtt=connected` (Mosquitto phải đang chạy). Lặp lại `NET mqtt=retry` thì kiểm tra `MQTT_HOST` khớp `ipconfig`, mạng Wi-Fi của laptop để chế độ Private, cửa sổ Mosquitto còn chạy. Khi khay nằm ngang và đang giám sát, gõ `CAL` để lấy lại mốc ngang (giữ yên 3 giây, chờ `CAL done`).
+
+Đổi sang mạng khác, ví dụ hotspot điện thoại: xem checklist trong [HANDOFF.md](HANDOFF.md) mục 8.1.
 
 Chi tiết từng phần: [web/README.md](web/README.md) mục 4.2 (chạy cục bộ), 4.5 (cloud, thông báo, Internet) và 5 (phần cứng).
