@@ -2,6 +2,7 @@
 
 - [Báo cáo Word](24127030.docx) và [bản PDF](24127030.pdf).
 - [Slide PowerPoint](24127030.pptx) và [kịch bản thuyết trình, câu hỏi vấn đáp](Kich_ban_Thuyet_trinh.md).
+- Bản cuối kỳ: [báo cáo PDF](24_24127030.pdf), [slide](24_24127030.pptx), [file nộp](24_24127030.zip) và [chuẩn bị vấn đáp có dẫn chứng code](Van_dap.md).
 - [Quy định và báo cáo tham khảo](references/).
 - [Ảnh gốc](images/), [hình chú thích](report_images/) và [ảnh, log kiểm thử Wokwi](images/wokwi_2026-11-12/README.md).
 - [Bản vẽ cơ khí](output/pdf/TiltTray_Drawing_Concept.pdf) và [tài liệu chuẩn bị slide Canva](output/slides/).
