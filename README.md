@@ -9,3 +9,49 @@ ESP32 đọc gia tốc từ MPU6050 để đo độ nghiêng tĩnh của khay, p
 | [docs/](docs/README.md) | Báo cáo, slide, kịch bản vấn đáp, quy định học phần, bản vẽ, ảnh và kết quả mô phỏng |
 
 Mở `web/` trong VS Code để chạy Wokwi và PlatformIO. Xem [AGENTS.md](AGENTS.md) để biết các quyết định và tình trạng triển khai.
+
+## Dùng repo trên máy khác
+
+Bản nộp cuối kỳ nằm ở `docs/24_24127030.zip` (PPTX, PDF, STL). Nguồn của từng file và minh chứng phần cứng ngày 13/12/2026 nằm trong `docs/` và `docs/images/hardware_2026-12-13/`.
+
+### Phần mềm cần cài
+
+| Phần mềm | Dùng cho |
+| --- | --- |
+| Node.js 22.9 trở lên | Backend (cần `--env-file-if-exists`), frontend, test |
+| Mosquitto | Broker MQTT. Mặc định ở `C:\Program Files\mosquitto\mosquitto.exe` |
+| VS Code, extension PlatformIO IDE và Wokwi Simulator | Build, nạp firmware và mô phỏng |
+| Driver CP210x | Nhận cổng COM của ESP32 DevKit (chip USB CP2102) |
+| cloudflared | Mở web ra Internet (Cloudflare Quick Tunnel) |
+| g++ (MSYS2 UCRT64) | Chỉ khi chạy test C++ |
+
+### File không có trong Git và cách tạo lại
+
+| File hoặc thư mục | Lý do không có | Cách tạo lại |
+| --- | --- | --- |
+| `web/firmware/secrets.h` | Chứa Wi-Fi | Sao `secrets.example.h` thành `secrets.h`, điền `WIFI_SSID`, `WIFI_PASSWORD` và `MQTT_HOST` là IP LAN của máy chạy Mosquitto (`ipconfig`). Nếu module còi là loại thụ động thì đặt `BUZZER_PASSIVE 1` |
+| `web/backend/.env` | Chứa key ThingSpeak, Pushsafer và mật khẩu web | Sao `web/backend/.env.example` thành `.env` rồi điền. Để trống một key thì tính năng đó tắt |
+| `web/backend/node_modules/`, `web/frontend/node_modules/` | Tải lại được | `npm.cmd --prefix backend ci` và `npm.cmd --prefix frontend ci` tại `web/` |
+| `web/frontend/dist/` | Kết quả build | `npm.cmd --prefix frontend run build` tại `web/`. Backend phục vụ thư mục này ở cổng 3000 |
+| `web/.pio/` | Kết quả build PlatformIO | `pio run -e wokwi` hoặc `pio run -e hardware` tại `web/` |
+| `web/.tools/` | File test C++ đã biên dịch | Chạy các lệnh `g++.exe` trong [web/README.md](web/README.md) (mục Phạm vi hiện tại và Âm thanh Dual-Tone Alert) |
+| `*.log` | Log chạy máy | Tự sinh khi chạy. Riêng hai log minh chứng trong `docs/images/hardware_2026-12-13/` đã được đưa vào Git |
+| Bản thiết kế Fusion gốc | Nằm trên Fusion cloud | Project `TiltTray_Report`. Repo chỉ có ảnh và file STL đã xuất |
+
+### Chạy toàn hệ thống với ESP32 thật
+
+Mỗi lệnh một cửa sổ PowerShell tại `web/`:
+
+```powershell
+npm.cmd --prefix backend ci ; npm.cmd --prefix frontend ci     # lần đầu
+& "C:\Program Files\mosquitto\mosquitto.exe" -c mosquitto-lan.conf -v
+npm.cmd --prefix frontend run build ; npm.cmd --prefix backend start
+cloudflared tunnel --url http://127.0.0.1:3000                 # tùy chọn: link https://....trycloudflare.com
+```
+
+- Nạp firmware: `pio run -e hardware -t upload --upload-port COM3` (đổi COM theo Device Manager).
+- Web ở `http://localhost:3000`, đăng nhập bằng `WEB_USER`/`WEB_PASSWORD` trong `.env`. Máy khác mở bằng link tunnel.
+- ESP32 và máy chạy Mosquitto phải chung một mạng Wi-Fi. Khi đổi mạng (ví dụ dùng hotspot điện thoại), IP máy đổi nên phải sửa `MQTT_HOST` và nạp lại firmware. Người xem web qua tunnel dùng mạng nào cũng được.
+- Kiểm tra key cloud và thông báo: `npm.cmd --prefix backend run check:cloud -- --push`.
+
+Chi tiết từng phần: [web/README.md](web/README.md) mục 4.2 (chạy cục bộ), 4.5 (cloud, thông báo, Internet) và 5 (phần cứng).
