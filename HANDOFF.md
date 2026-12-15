@@ -102,7 +102,8 @@ Mọi lệnh chạy trong PowerShell tại `web/`, mỗi dịch vụ một cửa
 ### 8.1. Trước ngày demo (làm ở nhà)
 
 - [ ] **Chọn mạng cho ESP32 và laptop.** Khuyên dùng hotspot điện thoại, băng tần **2,4 GHz** (ESP32 không bắt được 5 GHz). Cho laptop vào hotspot, chạy `ipconfig` lấy IPv4 của laptop.
-- [ ] Sửa `web/firmware/secrets.h`: `WIFI_SSID`, `WIFI_PASSWORD` của hotspot, `MQTT_HOST` = IP vừa lấy. Nạp: `pio run -e hardware -t upload --upload-port COM3` (xem cổng COM trong Device Manager). Sau khi nạp, ESP32 chỉ vào được hotspot. Muốn về Wi-Fi nhà thì sửa lại và nạp lại.
+- [ ] Sửa `web/firmware/secrets.h`: `WIFI_NAME`, `WIFI_PASSWORD` của hotspot, `MQTT_HOST` = IP vừa lấy. Nạp: `pio run -e hardware -t upload --upload-port COM3` (xem cổng COM trong Device Manager). Sau khi nạp, ESP32 chỉ vào được hotspot. Muốn về Wi-Fi nhà thì sửa lại và nạp lại.
+- [ ] Windows thường coi mạng hotspot là mạng **Public** và chặn kết nối vào cổng 1883. Vào Settings → Network & Internet → Wi-Fi → mạng hotspot, chọn **Private network**, hoặc cho phép Mosquitto qua tường lửa ở cả mạng Public.
 - [ ] Chạy thử toàn bộ một lần với hotspot theo mục 8.2. Ghi lại IP laptop trên hotspot (hotspot thường giữ nguyên IP cho cùng máy, nhưng phải kiểm tra lại hôm demo).
 - [ ] Trên web chọn **"Đo và cảnh báo"**, ngưỡng **15° / 12°**, bấm Lưu. Lần cuối ngày 13/12 đang để "Chỉ gửi góc" nên còi im. Cài đặt lưu trong flash của ESP32, chỉ cần làm một lần.
 - [ ] Kiểm tra dây SDA (D21), SCL (D22) chắc chắn. Tối 13/12 có 2 lần lỗi đọc cảm biến thoáng qua khi nghiêng hộp.

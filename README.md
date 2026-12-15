@@ -29,7 +29,7 @@ Bản nộp cuối kỳ nằm ở `docs/24_24127030.zip` (PPTX, PDF, STL). Ngu�
 
 | File hoặc thư mục | Lý do không có | Cách tạo lại |
 | --- | --- | --- |
-| `web/firmware/secrets.h` | Chứa Wi-Fi | Sao `secrets.example.h` thành `secrets.h`, điền `WIFI_SSID`, `WIFI_PASSWORD` và `MQTT_HOST` là IP LAN của máy chạy Mosquitto (`ipconfig`). Nếu module còi là loại thụ động thì đặt `BUZZER_PASSIVE 1` |
+| `web/firmware/secrets.h` | Chứa Wi-Fi | Sao `secrets.example.h` thành `secrets.h`, điền `WIFI_NAME`, `WIFI_PASSWORD` và `MQTT_HOST` là IP LAN của máy chạy Mosquitto (`ipconfig`). Nếu module còi là loại thụ động thì đặt `BUZZER_PASSIVE 1` |
 | `web/backend/.env` | Chứa key ThingSpeak, Pushsafer và mật khẩu web | Sao `web/backend/.env.example` thành `.env` rồi điền. Để trống một key thì tính năng đó tắt |
 | `web/backend/node_modules/`, `web/frontend/node_modules/` | Tải lại được | `npm.cmd --prefix backend ci` và `npm.cmd --prefix frontend ci` tại `web/` |
 | `web/frontend/dist/` | Kết quả build | `npm.cmd --prefix frontend run build` tại `web/`. Backend phục vụ thư mục này ở cổng 3000 |
