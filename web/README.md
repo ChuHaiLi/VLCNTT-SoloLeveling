@@ -1,5 +1,7 @@
 # Firmware, backend và web
 
+> Lệnh chạy gom gọn cho mọi trường hợp (ESP32 thật, Cloudflare Tunnel, hotspot, Wokwi, test): [../HUONG_DAN_CHAY.md](../HUONG_DAN_CHAY.md). File này giữ giải thích kỹ thuật chi tiết.
+
 Mở thư mục `web/` trong VS Code để dùng Wokwi và PlatformIO. Chạy các lệnh bên dưới từ `web/`, trừ khi có chỉ dẫn khác.
 
 - [Tech stack](docs/Tech_Stack.md)

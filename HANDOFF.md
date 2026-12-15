@@ -29,6 +29,8 @@ thời gian ước tính), chờ tôi chọn rồi mới làm. Trao đổi bằn
 
 ## 3. Chạy hệ thống với phần cứng thật
 
+> Hướng dẫn chạy đầy đủ, cập nhật nhất: [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md). Phần dưới là ghi chú cũ của ngày 14/11.
+
 Mỗi lệnh một terminal, tại `web/`:
 
 ```powershell
@@ -97,12 +99,12 @@ Hạn chế đã biết của firmware (chưa sửa): ở chế độ passive, l
 
 ## 8. Checklist ngày demo
 
-Mọi lệnh chạy trong PowerShell tại `web/`, mỗi dịch vụ một cửa sổ. Hướng dẫn cài lại trên máy khác: mục "Dùng repo trên máy khác" trong `README.md` gốc.
+Mọi lệnh chạy trong PowerShell tại `web/`, mỗi dịch vụ một cửa sổ. Lệnh chi tiết: [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md).
 
 ### 8.1. Trước ngày demo (làm ở nhà)
 
 - [ ] **Chọn mạng cho ESP32 và laptop.** Khuyên dùng hotspot điện thoại, băng tần **2,4 GHz** (ESP32 không bắt được 5 GHz). Cho laptop vào hotspot, chạy `ipconfig` lấy IPv4 của laptop.
-- [ ] Sửa `web/firmware/secrets.h`: `WIFI_NAME`, `WIFI_PASSWORD` của hotspot, `MQTT_HOST` = IP vừa lấy. Nạp và kiểm tra theo mục "Nạp firmware và kiểm tra ESP32" trong `README.md` gốc (lệnh `pio.exe` đầy đủ đường dẫn, xem cổng COM trong Device Manager). Sau khi nạp, ESP32 chỉ vào được hotspot. Muốn về Wi-Fi nhà thì sửa lại và nạp lại.
+- [ ] Sửa `web/firmware/secrets.h`: `WIFI_NAME`, `WIFI_PASSWORD` của hotspot, `MQTT_HOST` = IP vừa lấy. Nạp và kiểm tra theo [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md) mục 5 và 6. Sau khi nạp, ESP32 chỉ vào được hotspot. Muốn về Wi-Fi nhà thì sửa lại và nạp lại.
 - [ ] Windows thường coi mạng hotspot là mạng **Public** và chặn kết nối vào cổng 1883. Vào Settings → Network & Internet → Wi-Fi → mạng hotspot, chọn **Private network**, hoặc cho phép Mosquitto qua tường lửa ở cả mạng Public.
 - [ ] Chạy thử toàn bộ một lần với hotspot theo mục 8.2. Ghi lại IP laptop trên hotspot (hotspot thường giữ nguyên IP cho cùng máy, nhưng phải kiểm tra lại hôm demo).
 - [ ] Trên web chọn **"Đo và cảnh báo"**, ngưỡng **15° / 12°**, bấm Lưu. Lần cuối ngày 13/12 đang để "Chỉ gửi góc" nên còi im. Cài đặt lưu trong flash của ESP32, chỉ cần làm một lần.
@@ -137,19 +139,7 @@ Mỗi loại thông báo chỉ gửi lại sau 60 giây. Nếu vừa thử nghi�
 
 ### 8.4. Xử lý sự cố nhanh
 
-| Hiện tượng | Kiểm tra |
-| --- | --- |
-| Web hiện "—", trạng thái dữ liệu cũ | Cửa sổ broker còn chạy không. `ipconfig` có đúng `MQTT_HOST` không. Mở `pio device monitor -b 115200` xem `NET wifi=connected`, `NET mqtt=connected`. Tường lửa Windows cho Mosquitto ở mạng Private. |
-| ESP32 không vào Wi-Fi | Hotspot phải 2,4 GHz, đúng tên và mật khẩu trong `secrets.h`. |
-| Mosquitto báo cổng 1883 đã dùng | Service Mosquitto đang chạy ngầm. PowerShell quyền Admin: `Stop-Service mosquitto`. |
-| Còi bíp ngắn mỗi giây, web báo lỗi cảm biến | Dây SDA/SCL, nguồn 3V3 và GND của MPU6050. |
-| Góc khi nằm ngang lệch nhiều | Gửi `CAL` qua Serial Monitor khi khay nằm yên (mục 8.1). |
-| Không nghe còi khi nghiêng | Chế độ đang là "Chỉ gửi góc" hoặc đang tạm dừng. |
-| Bấm nút báo hết thời gian chờ (504) | ESP32 chưa xác nhận. Xem trạng thái trên web rồi thử lại. Báo 503 nghĩa là chưa có dữ liệu mới từ ESP32. |
-| Link tunnel không mở | Chạy lại cloudflared, link mới khác link cũ. Wi-Fi trường có thể chặn, chuyển sang 4G. |
-| Không có thông báo điện thoại | App Pushsafer đã đăng nhập chưa, đang trong 60 giây chờ không, khối "Cloud và thông báo" trên web có báo lỗi không. |
-| ThingSpeak báo lỗi | Key trong `.env` sai hoặc đã đổi. Sửa rồi chạy lại backend. |
-| `localhost:3000` không ra trang | Chưa build frontend: `npm.cmd --prefix frontend run build`. |
+Xem bảng trong [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md) mục 11.
 
 ### 8.5. Phương án dự phòng
 

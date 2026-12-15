@@ -15,6 +15,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Lệnh thường dùng
 
+Hướng dẫn chạy đầy đủ cho người dùng (phần cứng thật, Cloudflare Tunnel, hotspot, xử lý sự cố): `HUONG_DAN_CHAY.md`.
+
 Chạy trong PowerShell tại `web/` (mở `web/` trong VS Code để dùng PlatformIO/Wokwi):
 
 ```powershell
